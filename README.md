@@ -55,6 +55,9 @@ What's running today.
 - **Lean media.** The hero photo is resized for the web (1600 px, ~260 KB).
 
 **Frontend**
+- **Project cards.** [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV
+  playlists into Spotify) is a live card that opens the app; rh-gex-trader is a "coming soon" preview
+  until its dashboard ships.
 - **Light and dark themes.** Follows the system setting by default; a toggle saves the choice.
   An inline script applies it before first paint, so there's no flash of the wrong theme.
 - **Design tokens.** Every color, size, radius and shadow comes from [DESIGN.md](DESIGN.md).
