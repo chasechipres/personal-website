@@ -53,7 +53,7 @@ export default function Home() {
             }}
           />
           <PreviewCard
-            title="rh-gex-trader"
+            title="fine-print"
             description="An options-trading bot that sizes and times trades from dealer gamma exposure, with hard risk guardrails."
             badge="Live dashboard — coming soon"
             previewLabel="Preview of the upcoming live trading dashboard"
