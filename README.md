@@ -1,7 +1,7 @@
 # chasechipres.com
 
 Source for [chasechipres.com](https://chasechipres.com): a personal site, a home for my projects,
-and a live dashboard for [rh-gex-trader](#rh-gex-trader-live-dashboard), my options trading bot.
+and a live dashboard for [fine-print](#fine-print-live-dashboard), my options trading bot.
 
 > **Status:** v1 is live. The static site and deploy pipeline are done; the Go API and live
 > dashboard are next. Built in the open: see the [roadmap](#roadmap) and
@@ -56,7 +56,7 @@ What's running today.
 
 **Frontend**
 - **Project cards.** [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV
-  playlists into Spotify) is a live card that opens the app; rh-gex-trader is a "coming soon" preview
+  playlists into Spotify) is a live card that opens the app; fine-print is a "coming soon" preview
   until its dashboard ships.
 - **Light and dark themes.** Follows the system setting by default; a toggle saves the choice.
   An inline script applies it before first paint, so there's no flash of the wrong theme.
@@ -82,7 +82,7 @@ The target design. Today the visitor → Cloudflare → nginx → static site pa
 database and live feed are on the [roadmap](#roadmap).
 
 ```
-visitors (HTTPS, SSE)        rh-gex-trader (separate host)
+visitors (HTTPS, SSE)        fine-print (separate host)
         │                        │ POST /api/ingest/trades
         │                        │ bearer token + Idempotency-Key
         ▼                        │
@@ -104,7 +104,7 @@ nginx, the static site, the Go API, Postgres and Redis all run on one VM.
 - **Postgres** stores every trade. **Redis** caches computed summaries and fans live events out
   to every open dashboard.
 
-## rh-gex-trader live dashboard
+## fine-print live dashboard
 
 Planned. The centerpiece: a live view of the bot's trades and performance.
 
@@ -131,7 +131,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 - [ ] Run the API on the VM with Docker Compose ([#6](https://github.com/chasechipres/personal-website/issues/6))
 - [ ] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
 - [ ] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
-- [ ] Live rh-gex-trader dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9))
+- [ ] Live fine-print dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9))
 - [ ] Live GitHub activity card ([#10](https://github.com/chasechipres/personal-website/issues/10))
 - [ ] More projects, each with a short write-up
 
