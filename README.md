@@ -1,7 +1,7 @@
 # chasechipres.com
 
 Source for [chasechipres.com](https://chasechipres.com): a personal site, a home for my projects,
-and a live dashboard for [fine-print](#fine-print-live-dashboard), my options trading bot.
+and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-driven trading agent.
 
 > **Status:** v1 is live. The static site and deploy pipeline are done; the Go API and live
 > dashboard are next. Built in the open: see the [roadmap](#roadmap) and
