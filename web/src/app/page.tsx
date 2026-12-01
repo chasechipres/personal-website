@@ -1,5 +1,6 @@
 import Image from "next/image";
 import PreviewCard from "@/components/PreviewCard";
+import ProjectCard from "@/components/ProjectCard";
 import { profileLinks } from "@/content/links";
 import styles from "./page.module.css";
 
@@ -45,6 +46,17 @@ export default function Home() {
             description="An options-trading bot that sizes and times trades from dealer gamma exposure, with hard risk guardrails."
             badge="Live dashboard — coming soon"
             previewLabel="Preview of the upcoming live trading dashboard"
+          />
+          <ProjectCard
+            title="playlist-porter"
+            description="Import CSV playlists into Spotify with your own developer app. Open source, runs entirely in your browser."
+            href="https://chasechipres.github.io/playlist-porter/"
+            image={{
+              src: "/projects/playlist-porter.jpg",
+              width: 800,
+              height: 500,
+              alt: "The playlist-porter page, with steps to connect a Spotify app and choose CSV files",
+            }}
           />
         </div>
       </section>

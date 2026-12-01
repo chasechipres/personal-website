@@ -1,0 +1,51 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  text-decoration: none;
+  transition: border-color 150ms var(--ease), transform 150ms var(--ease);
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.media {
+  aspect-ratio: 16 / 10;
+  margin: 12px 12px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.body {
+  padding: 16px 16px 20px;
+}
+
+.title {
+  font-size: 21px;
+  line-height: 25px;
+  font-weight: 600;
+  letter-spacing: 0.231px;
+}
+
+.description {
+  margin-top: 4px;
+  color: var(--muted);
+}
