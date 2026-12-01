@@ -54,7 +54,7 @@ export default function Home() {
           />
           <PreviewCard
             title="fine-print"
-            description="A day-trading agent: Claude reads the news behind each morning's gappers, code decides the trades, and hard limits guard every order."
+            description="A news-driven trading agent: Claude reads the filings behind each morning's gappers, code decides the trades, and hard limits guard every order."
             badge="Live dashboard — coming soon"
             previewLabel="Preview of the upcoming live trading dashboard"
           />
