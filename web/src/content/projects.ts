@@ -13,6 +13,20 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "Whiteboard",
+    description:
+      "Practice coding interviews with a coach that nudges you toward the idea, never the answer. Python runs right in your browser.",
+    tags: ["TypeScript", "Next.js", "Pyodide", "Claude Code"],
+    repo: "https://github.com/chasechipres/whiteboard",
+    demo: "https://chasechipres.github.io/whiteboard/",
+    image: {
+      src: "/projects/whiteboard.jpg",
+      width: 800,
+      height: 500,
+      alt: "Whiteboard mid-problem: the problem on the left, Python code with failing tests on the right, and the coach's hints below",
+    },
+  },
+  {
     title: "playlist-porter",
     description:
       "Import CSV playlists into Spotify, ordered like a DJ set if you like. No track limits, and your files never leave your browser.",
