@@ -12,8 +12,8 @@ export default function Home() {
           <h1 className={styles.title}>Chase Chipres</h1>
           <p className={styles.lead}>From iOS apps to backend systems.</p>
           <p className={styles.body}>
-            I love building things that solve real problems, from small tools I use every day to apps
-            anyone can pick up and run.
+            I like finding a problem that bugs me and building my way out of it. Most of the projects
+            below started that way.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
