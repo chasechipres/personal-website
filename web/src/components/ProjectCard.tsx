@@ -1,18 +1,22 @@
 import Image from "next/image";
+import ProjectMeta from "./ProjectMeta";
 import styles from "./ProjectCard.module.css";
 
 type Props = {
   title: string;
   description: string;
-  href: string;
+  tags: string[];
+  repo: string;
+  demo: string;
   image: { src: string; width: number; height: number; alt: string };
 };
 
-// A project card (DESIGN.md): the whole card is the link, image on top,
-// title, then one muted line.
-export default function ProjectCard({ title, description, href, image }: Props) {
+// A project card (DESIGN.md): the whole card opens the live demo, image on top,
+// title, one muted line, tech tags, then Live demo and GitHub links. The title's
+// link stretches over the card; the two pills sit above it as their own targets.
+export default function ProjectCard({ title, description, tags, repo, demo, image }: Props) {
   return (
-    <a className={styles.card} href={href} target="_blank" rel="noopener noreferrer">
+    <article className={styles.card}>
       <div className={styles.media}>
         <Image
           className={styles.image}
@@ -20,12 +24,18 @@ export default function ProjectCard({ title, description, href, image }: Props) 
           alt={image.alt}
           width={image.width}
           height={image.height}
+          loading="lazy"
         />
       </div>
       <div className={styles.body}>
-        <h3 className={styles.title}>{title}</h3>
+        <h3 className={styles.title}>
+          <a className={styles.cardLink} href={demo} target="_blank" rel="noopener noreferrer">
+            {title}
+          </a>
+        </h3>
         <p className={styles.description}>{description}</p>
+        <ProjectMeta title={title} tags={tags} repo={repo} demo={demo} />
       </div>
-    </a>
+    </article>
   );
 }

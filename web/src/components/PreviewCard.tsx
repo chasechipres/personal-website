@@ -1,15 +1,19 @@
+import ProjectMeta from "./ProjectMeta";
 import styles from "./PreviewCard.module.css";
 
 type Props = {
   title: string;
   description: string;
+  tags: string[];
+  repo: string;
   badge: string;
   previewLabel: string;
 };
 
-// A "coming soon" card (DESIGN.md): not a link, no hover, and a wireframe
-// drawn as plain shapes. No numbers, so nothing reads as real results.
-export default function PreviewCard({ title, description, badge, previewLabel }: Props) {
+// A "coming soon" card (DESIGN.md): the card itself isn't a link and has no hover,
+// and its wireframe is drawn as plain shapes with no numbers, so nothing reads as
+// real results. Its GitHub link points at the public code.
+export default function PreviewCard({ title, description, tags, repo, badge, previewLabel }: Props) {
   return (
     <article className={styles.card}>
       <div className={styles.media}>
@@ -30,6 +34,7 @@ export default function PreviewCard({ title, description, badge, previewLabel }:
       <div className={styles.body}>
         <h3 className={styles.title}>{title}</h3>
         <p className={styles.description}>{description}</p>
+        <ProjectMeta title={title} tags={tags} repo={repo} />
       </div>
     </article>
   );

@@ -60,9 +60,11 @@ What's running today.
 - **Lean media.** The hero photo is resized for the web (1600 px, ~260 KB).
 
 **Frontend**
-- **Project cards.** [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV
-  playlists into Spotify) is a live card that opens the app; fine-print is a "coming soon" preview
-  until its dashboard ships.
+- **Project cards.** Each card has a screenshot or preview, a one-line pitch, tech tags, and
+  GitHub and live demo links. [playlist-porter](https://chasechipres.github.io/playlist-porter/)
+  (import CSV playlists into Spotify) opens its live app; fine-print is a "coming soon" preview
+  that links to its public code until its dashboard ships. Projects are listed in
+  `web/src/content/projects.ts`, and screenshots load lazily as compressed 800×500 JPEGs.
 - **Light and dark themes.** Follows the system setting by default; a toggle saves the choice.
   An inline script applies it before first paint, so there's no flash of the wrong theme.
 - **Design tokens.** Every color, size, radius and shadow comes from [DESIGN.md](DESIGN.md).
