@@ -1,6 +1,6 @@
-// Home page project cards. A project with a `demo` gets a screenshot card that opens
-// the demo; one without gets a "coming soon" preview card. Only list public repos, and
-// only add a demo link where a real one is live.
+// Home page project cards. A project with an `image` gets a screenshot card that opens
+// its demo, or its repo when there's no hosted demo; one without gets a "coming soon"
+// preview card. Only list public repos, and only add a demo link where a real one is live.
 export type Project = {
   title: string;
   description: string;
@@ -24,6 +24,19 @@ export const projects: Project[] = [
       width: 800,
       height: 500,
       alt: "Whiteboard mid-problem: the problem on the left, Python code with failing tests on the right, and the coach's hints below",
+    },
+  },
+  {
+    title: "Runway",
+    description:
+      "A private money overview that runs on your own computer: bank accounts through Plaid, budgets with this month's pace, and insights from Claude.",
+    tags: ["TypeScript", "Next.js", "Plaid", "SQLite", "Claude Code"],
+    repo: "https://github.com/chasechipres/runway",
+    image: {
+      src: "/projects/runway.jpg",
+      width: 800,
+      height: 500,
+      alt: "Runway's overview in demo mode with made-up data: four summary cards and a year of cash flow bars",
     },
   },
   {

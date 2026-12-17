@@ -7,13 +7,14 @@ type Props = {
   description: string;
   tags: string[];
   repo: string;
-  demo: string;
+  demo?: string;
   image: { src: string; width: number; height: number; alt: string };
 };
 
-// A project card (DESIGN.md): the whole card opens the live demo, image on top,
-// title, one muted line, tech tags, then Live demo and GitHub links. The title's
-// link stretches over the card; the two pills sit above it as their own targets.
+// A project card (DESIGN.md): the whole card opens the live demo (or the repo when
+// there is no hosted demo), image on top, title, one muted line, tech tags, then
+// Live demo and GitHub links. The title's link stretches over the card; the pills
+// sit above it as their own targets.
 export default function ProjectCard({ title, description, tags, repo, demo, image }: Props) {
   return (
     <article className={styles.card}>
@@ -29,7 +30,7 @@ export default function ProjectCard({ title, description, tags, repo, demo, imag
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>
-          <a className={styles.cardLink} href={demo} target="_blank" rel="noopener noreferrer">
+          <a className={styles.cardLink} href={demo ?? repo} target="_blank" rel="noopener noreferrer">
             {title}
           </a>
         </h3>
