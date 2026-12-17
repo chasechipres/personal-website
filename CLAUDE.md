@@ -9,6 +9,9 @@ Personal website for https://chasechipres.com. See README.md for hosting and dep
 2. Commit, push the branch, open a PR with `gh pr create`. Reference issues with "Closes #N".
 3. The `check` job (`.github/workflows/ci.yml`: lint, build) must pass.
 4. Squash-merge only, and only with the user's go-ahead; merging ships it.
+No Claude attribution anywhere: no Co-Authored-By lines, session links or "Generated with Claude
+Code" footers in commit messages, PR titles or PR descriptions. `.githooks/commit-msg` and the
+`no-attribution` workflow enforce it.
 The `main` ruleset has no bypass, not even for admins. For an emergency the user temporarily
 disables the "Protect main" ruleset in repo settings; never do that yourself.
 `deploy/deploy.sh --rollback` (or the Deploy workflow's "rollback" option) restores the previous

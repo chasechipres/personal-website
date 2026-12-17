@@ -29,6 +29,11 @@ What's running today.
 - **Pull-request workflow.** `main` is protected: changes land through squash-merged pull
   requests, and a required CI check (install, lint, build) must pass first. Force-pushes and
   branch deletion are blocked, and the rules have no admin bypass.
+- **No Claude attribution.** A `commit-msg` hook refuses commit messages with Claude
+  Co-Authored-By lines, the `noreply@anthropic.com` address, session links or "Generated with Claude
+  Code" footers, and the `no-attribution` check runs the same rule on every PR's commits, title and
+  description (the title and description become the squash commit on `main`). `.claude/settings.json`
+  turns Claude Code's own attribution off.
 - **Continuous deployment.** Every merge to `main` that touches the site is linted, built and
   deployed by GitHub Actions. Deploys are serialized, so two merges can't race each other.
 - **Atomic releases.** Every deploy uploads to its own `releases/<timestamp>/` folder, then a
@@ -151,9 +156,12 @@ Tool versions are pinned in `mise.toml` so Windows and macOS builds match.
 
 ```bash
 mise install                      # Node, pnpm and Go at the pinned versions
-mise exec -C web -- pnpm install
+mise exec -C web -- pnpm install  # also turns on the git hooks in .githooks/
 mise exec -C web -- pnpm dev      # http://localhost:3000
 ```
+
+`pnpm install` sets `core.hooksPath` to `.githooks/`, whose `commit-msg` hook refuses Claude
+attribution. To turn it on by hand: `git config core.hooksPath .githooks`.
 
 Claude Code commands (in `.claude/skills/`):
 

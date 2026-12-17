@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuse Claude attribution in a commit message or PR text: Co-Authored-By lines that name Claude or
+# Anthropic, the noreply@anthropic.com address, Claude session links and "Generated with Claude Code"
+# footers. Usage: no-attribution FILE. Used by the commit-msg hook and the no-attribution CI workflow.
+pattern='co-authored-by:.*(claude|anthropic)|noreply@anthropic\.com|claude-session:|claude\.ai/code/session|generated (with|by) \[?claude code'
+if grep -v '^#' "$1" | grep -Ein "$pattern"; then
+  echo "Claude attribution found (lines above); remove it. See CLAUDE.md: no Claude attribution."
+  exit 1
+fi

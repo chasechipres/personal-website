@@ -13,8 +13,8 @@ export default function Home() {
           <h1 className={styles.title}>Chase Chipres</h1>
           <p className={styles.lead}>From iOS apps to backend systems.</p>
           <p className={styles.body}>
-            I use AI to build a little bit of everything. Lately, that&apos;s a 24/7 agentic trading
-            bot, with a live dashboard for it coming soon.
+            I like finding a problem that bugs me and building my way out of it. Most of the projects
+            below started that way.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>

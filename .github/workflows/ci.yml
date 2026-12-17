@@ -29,4 +29,4 @@ jobs:
       - name: Build
         run: mise exec -C web -- pnpm build
       - name: Check shell scripts parse
-        run: bash -n deploy/deploy.sh && bash -n .claude/hooks/docs-check.sh
+        run: bash -n deploy/deploy.sh && bash -n .claude/hooks/docs-check.sh && sh -n .githooks/commit-msg && sh -n .githooks/no-attribution
