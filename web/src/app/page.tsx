@@ -12,8 +12,8 @@ export default function Home() {
           <h1 className={styles.title}>Chase Chipres</h1>
           <p className={styles.lead}>From iOS apps to backend systems.</p>
           <p className={styles.body}>
-            I use AI to build a little bit of everything. Lately, that&apos;s a 24/7 agentic trading
-            bot, with a live dashboard for it coming soon.
+            I love building things that solve real problems, from small tools I use every day to apps
+            anyone can pick up and run.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
