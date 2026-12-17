@@ -61,8 +61,11 @@ What's running today.
 
 **Frontend**
 - **Project cards.** Each card has a screenshot or preview, a one-line pitch, tech tags, and
-  GitHub and live demo links. [playlist-porter](https://chasechipres.github.io/playlist-porter/)
-  (import CSV playlists into Spotify) opens its live app; fine-print is a "coming soon" preview
+  GitHub and live demo links. [Whiteboard](https://chasechipres.github.io/whiteboard/)
+  (coding interview practice with a hint coach) and
+  [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV playlists into
+  Spotify) open their live demos; Runway (a private money overview that runs on your own
+  computer) has no hosted demo, so its card opens the repo; fine-print is a "coming soon" preview
   that links to its public code until its dashboard ships. Projects are listed in
   `web/src/content/projects.ts`, and screenshots load lazily as compressed 800×500 JPEGs.
 - **Light and dark themes.** Follows the system setting by default; a toggle saves the choice.

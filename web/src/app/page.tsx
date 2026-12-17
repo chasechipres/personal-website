@@ -43,7 +43,7 @@ export default function Home() {
         </h2>
         <div className={styles.grid}>
           {projects.map((project) =>
-            project.demo && project.image ? (
+            project.image ? (
               <ProjectCard
                 key={project.title}
                 title={project.title}
