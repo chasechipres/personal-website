@@ -2,6 +2,7 @@ import Image from "next/image";
 import PreviewCard from "@/components/PreviewCard";
 import ProjectCard from "@/components/ProjectCard";
 import { profileLinks } from "@/content/links";
+import { projects } from "@/content/projects";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -41,23 +42,29 @@ export default function Home() {
           Projects
         </h2>
         <div className={styles.grid}>
-          <ProjectCard
-            title="playlist-porter"
-            description="Import CSV playlists into Spotify with your own developer app. Open source, runs entirely in your browser."
-            href="https://chasechipres.github.io/playlist-porter/"
-            image={{
-              src: "/projects/playlist-porter.jpg",
-              width: 800,
-              height: 500,
-              alt: "The playlist-porter page, with steps to connect a Spotify app and choose CSV files",
-            }}
-          />
-          <PreviewCard
-            title="fine-print"
-            description="A news-driven trading agent: Claude reads the filings behind each morning's gappers, code decides the trades, and hard limits guard every order."
-            badge="Live dashboard — coming soon"
-            previewLabel="Preview of the upcoming live trading dashboard"
-          />
+          {projects.map((project) =>
+            project.demo && project.image ? (
+              <ProjectCard
+                key={project.title}
+                title={project.title}
+                description={project.description}
+                tags={project.tags}
+                repo={project.repo}
+                demo={project.demo}
+                image={project.image}
+              />
+            ) : (
+              <PreviewCard
+                key={project.title}
+                title={project.title}
+                description={project.description}
+                tags={project.tags}
+                repo={project.repo}
+                badge={project.preview?.badge ?? "Coming soon"}
+                previewLabel={project.preview?.label ?? `Preview of ${project.title}`}
+              />
+            ),
+          )}
         </div>
       </section>
     </main>
