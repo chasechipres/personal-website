@@ -1,0 +1,36 @@
+name: no-attribution
+
+# No Claude attribution on main. A squash merge turns the PR's title and description into the commit
+# on main, so they're checked along with every commit message in the PR (same rule as
+# .githooks/commit-msg). Runs again when the title or description is edited.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+concurrency:
+  group: no-attribution-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  no-attribution:
+    name: no-attribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check the PR title and description
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n%s\n' "$TITLE" "$BODY" > "$RUNNER_TEMP/pr.txt" && sh .githooks/no-attribution "$RUNNER_TEMP/pr.txt"
+      - name: Check the commit messages
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: git log --format='%B' "$BASE..$HEAD" > "$RUNNER_TEMP/commits.txt" && sh .githooks/no-attribution "$RUNNER_TEMP/commits.txt"
