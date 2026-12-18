@@ -464,12 +464,12 @@ Cloudflare, so renewals keep working; check with `sudo certbot renew --dry-run`.
 **Server hygiene** ([#3](https://github.com/chasechipres/personal-website/issues/3)). These live on
 the VMs, not in this repo, and use only free resources.
 - **Nightly backups.** A systemd timer (`chasechipres-backup.timer`, 03:30 UTC) dumps Postgres
-  and archives `/etc/nginx`, the firewall script, units and saved rules, and `/etc/letsencrypt`.
+  and archives `/etc/nginx`, the firewall script, units and saved rules, `/etc/letsencrypt` and the
+  API's `/opt/chasechipres/.env`.
   The archive is encrypted with [age](https://age-encryption.org) to a public key, then pushed
   over the private network to a second VM, whose receiving key can only run the receive script.
   The newest 7 are kept. The decryption key never sits on the web server; keep a copy of it
   somewhere safe. A restore into a throwaway Postgres container matched the live row counts.
-  `/opt/chasechipres/.env` is not included, so keep its values elsewhere too.
 - **Unused login locked.** The image's default `opc` user was never used, so it's locked
   (`usermod -L -e 1 -s /usr/sbin/nologin opc`), not deleted. Undo with
   `sudo usermod -U -e '' -s /bin/sh opc`.
