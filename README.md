@@ -149,7 +149,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 
 ```
 web/      Next.js app (pages, components, project content)
-deploy/   deploy script and nginx config
+deploy/   deploy script, nginx config and server setup (deploy/server/)
 api/      Go service (planned)
 ```
 
@@ -200,3 +200,27 @@ deploy/deploy.sh --rollback  # switch back to the previous release
   alias in `~/.ssh/config`. The server's IP is intentionally kept out of this repo so Cloudflare
   can't be bypassed; CI reads it from the `DEPLOY_HOST_IP` secret.
 - Needs `mise`, `ssh`, `tar` and `curl`. On Windows, run it from Git Bash.
+
+## Server setup
+
+One-time steps on the VM, run by hand over SSH. Nothing here is applied by CI.
+
+**Cloudflare-only web traffic** ([#2](https://github.com/chasechipres/personal-website/issues/2)).
+[`deploy/server/cloudflare-only.sh`](deploy/server/cloudflare-only.sh) firewalls ports 80 and 443
+so only Cloudflare's published ranges can connect; SSH and other ports are untouched. A systemd
+service applies it at boot and a timer refreshes the ranges daily. If a download fails or looks
+wrong it keeps the last good list, and new rules are fully built before traffic switches to them.
+
+```bash
+sudo install -m 755 deploy/server/cloudflare-only.sh /usr/local/sbin/cloudflare-only
+sudo install -m 644 deploy/server/cloudflare-only.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now cloudflare-only.service cloudflare-only.timer
+sudo cloudflare-only --status            # show the active rules
+sudo cloudflare-only --off               # undo: open 80 and 443 to everyone again
+```
+
+The nginx config also has a catch-all default server, so a request that doesn't name
+chasechipres.com (for example a scan of the bare IP) is refused even if the firewall is off.
+Let's Encrypt already reaches the server through Cloudflare, since the domain resolves to
+Cloudflare, so renewals keep working; check with `sudo certbot renew --dry-run`.

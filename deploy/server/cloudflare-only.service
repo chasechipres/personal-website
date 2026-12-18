@@ -1,0 +1,14 @@
+# Applies the Cloudflare-only firewall rules for ports 80 and 443 (see cloudflare-only.sh).
+# Installed at /etc/systemd/system/cloudflare-only.service. Enabled so it runs at boot, after
+# the distro's saved iptables rules load; cloudflare-only.timer reruns it daily.
+[Unit]
+Description=Allow web traffic only from Cloudflare
+Wants=network-online.target
+After=network-online.target netfilter-persistent.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cloudflare-only
+
+[Install]
+WantedBy=multi-user.target
