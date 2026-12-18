@@ -56,6 +56,8 @@ func TestInvalid(t *testing.T) {
 		"negative":    {"SHUTDOWN_TIMEOUT": "-1s"},
 		"short token": {"DATABASE_URL": "postgres://x", "INGEST_TOKEN": "short"},
 		"token no db": {"INGEST_TOKEN": "0123456789abcdef0123456789abcdef"},
+		"max clients": {"LIVE_MAX_CLIENTS": "lots"},
+		"zero per ip": {"LIVE_MAX_PER_IP": "0"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := FromLookup(env(m)); err == nil {
@@ -74,6 +76,23 @@ func TestDatabaseAndToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cfg.DatabaseURL != "postgres://u:p@db:5432/x" || cfg.IngestToken == "" {
+		t.Fatalf("unexpected config: %+v", cfg)
+	}
+}
+
+func TestRedisAndLiveLimits(t *testing.T) {
+	cfg, err := FromLookup(env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.RedisURL != "" || cfg.LiveMaxClients != 2000 || cfg.LiveMaxPerIP != 8 {
+		t.Fatalf("unexpected defaults: %+v", cfg)
+	}
+	cfg, err = FromLookup(env(map[string]string{"REDIS_URL": "redis://redis:6379/0", "LIVE_MAX_CLIENTS": "500", "LIVE_MAX_PER_IP": "4"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.RedisURL != "redis://redis:6379/0" || cfg.LiveMaxClients != 500 || cfg.LiveMaxPerIP != 4 {
 		t.Fatalf("unexpected config: %+v", cfg)
 	}
 }

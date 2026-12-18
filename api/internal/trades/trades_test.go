@@ -131,7 +131,33 @@ func post(h http.Handler, hdr map[string]string, b string) *httptest.ResponseRec
 }
 
 func newHandler(s Store, tok string) http.Handler {
-	return Handler(s, tok, slog.New(slog.DiscardHandler), func() time.Time { return now })
+	return Handler(s, tok, slog.New(slog.DiscardHandler), func() time.Time { return now }, nil)
+}
+
+type recNotifier struct {
+	ids  []int64
+	fail error
+}
+
+func (n *recNotifier) TradeStored(ctx context.Context, id int64, t Trade) error {
+	n.ids = append(n.ids, id)
+	return n.fail
+}
+
+func TestIngestNotifiesNewTradesOnly(t *testing.T) {
+	for _, fail := range []error{nil, errors.New("redis down")} {
+		s := &memStore{rows: map[string]memRow{}}
+		n := &recNotifier{fail: fail}
+		h := Handler(s, token, slog.New(slog.DiscardHandler), func() time.Time { return now }, n)
+		for i := 0; i < 3; i++ { // one new trade, two retries
+			if rec := post(h, nil, body); rec.Code != http.StatusCreated {
+				t.Fatalf("fail=%v: %d %s", fail, rec.Code, rec.Body)
+			}
+		}
+		if len(n.ids) != 1 || n.ids[0] != 1 {
+			t.Fatalf("fail=%v: notified %v, want [1]", fail, n.ids)
+		}
+	}
 }
 
 func TestIngestStoresOnceAndReplays(t *testing.T) {

@@ -21,10 +21,14 @@ type Check func(ctx context.Context) error
 type Options struct {
 	Logger  *slog.Logger
 	Version string
-	// Checks run on GET /api/ready, by name (Postgres, and Redis once it's used).
+	// Checks run on GET /api/ready, by name (postgres, redis).
 	Checks map[string]Check
 	// IngestTrades serves POST /api/ingest/trades. Nil until a database is configured.
 	IngestTrades http.Handler
+	// Summary serves GET /api/summary. Nil without a database.
+	Summary http.Handler
+	// LiveTrades serves the GET /api/live/trades event stream. Nil without Redis.
+	LiveTrades http.Handler
 }
 
 // New returns the API's root handler with every route and middleware attached.
@@ -60,6 +64,12 @@ func New(opts Options) http.Handler {
 
 	if opts.IngestTrades != nil {
 		mux.Handle("POST /api/ingest/trades", opts.IngestTrades)
+	}
+	if opts.Summary != nil {
+		mux.Handle("GET /api/summary", opts.Summary)
+	}
+	if opts.LiveTrades != nil {
+		mux.Handle("GET /api/live/trades", opts.LiveTrades)
 	}
 
 	// Unknown paths and wrong methods get the standard library's plain-text 404 and 405,

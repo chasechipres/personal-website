@@ -3,8 +3,8 @@
 Source for [chasechipres.com](https://chasechipres.com): a personal site, a home for my projects,
 and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-driven trading agent.
 
-> **Status:** v1 is live. The static site and deploy pipeline are done. The Go API's foundation is
-> in the repo but not deployed yet; the database, live feed and dashboard are next. Built in the open: see the [roadmap](#roadmap) and
+> **Status:** v1 is live. The static site and deploy pipeline are done. The backend (Go API,
+> Postgres, Redis live feed) is built in the repo but not deployed yet; the dashboard is next. Built in the open: see the [roadmap](#roadmap) and
 > [issues](https://github.com/chasechipres/personal-website/issues).
 
 ## Stack
@@ -17,7 +17,7 @@ and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-drive
 | Hosting | Oracle Cloud, Ubuntu 24.04 on ARM (VM.Standard.A1.Flex, 1 OCPU / 6 GB) | Live |
 | API | Go (standard library, `log/slog`) | In repo, not deployed |
 | Database | Postgres 18 (pgx driver) | Schema and ingestion in repo, not deployed |
-| Cache and live fan-out | Redis 8 | Container in repo, not used yet |
+| Cache and live fan-out | Redis 8 (go-redis), Server-Sent Events | Summary cache and live feed in repo, not deployed |
 | Containers | Docker Compose, distroless API image | In repo, not deployed |
 | CI/CD | GitHub Actions | Live |
 
@@ -126,9 +126,12 @@ The Go service in [`api/`](api/). It isn't deployed yet: running it on the VM is
 | `GET /api/health` | Liveness: `200 {"status":"ok","version":"..."}` while the process is up |
 | `GET /api/ready` | Readiness: `200` when every dependency check passes, `503` with each check's state if not |
 | `POST /api/ingest/trades` | fine-print reports a fill. Bearer token and `Idempotency-Key` required; see [Trade ingestion](#trade-ingestion) |
+| `GET /api/summary?mode=paper` | P&L summary as percentages and counts (`mode` is `paper` or `live`); see [Live feed and summary cache](#live-feed-and-summary-cache) |
+| `GET /api/live/trades` | Server-Sent Events stream: one `trade` event per new fill, a heartbeat every 25 seconds |
 
 - **Small dependency list.** `net/http` routing and `log/slog` from the standard library; the
-  only third-party module is [pgx](https://github.com/jackc/pgx), the Postgres driver.
+  only direct third-party modules are the [pgx](https://github.com/jackc/pgx) Postgres driver and
+  the [go-redis](https://github.com/redis/go-redis) client.
 - **Structured logs.** One JSON line per request with method, path, status, bytes, duration and a
   request ID. The ID is taken from `X-Request-ID` when it's safe to log, otherwise generated, and
   is echoed back in the response.
@@ -136,8 +139,9 @@ The Go service in [`api/`](api/). It isn't deployed yet: running it on the VM is
   details stay in the log, not the response. Health responses are never cached.
 - **Timeouts.** Header, read, write and idle timeouts, and a 16 KB header limit, so slow or stuck
   clients can't hold connections open.
-- **Graceful shutdown.** On `SIGTERM` (what Docker sends) it stops accepting connections and gives
-  in-flight requests `SHUTDOWN_TIMEOUT` to finish.
+- **Graceful shutdown.** On `SIGTERM` (what Docker sends) it stops accepting connections, ends open
+  live streams (browsers reconnect to the new process on their own) and gives in-flight requests
+  `SHUTDOWN_TIMEOUT` to finish.
 - **Config from the environment.** Every setting is an env var with a safe default; see
   [`api/.env.example`](api/.env.example). Bad values stop startup with a clear message.
 - **Small, locked-down container.** [`api/Dockerfile`](api/Dockerfile) cross-compiles a static
@@ -198,9 +202,74 @@ a debit spread (`NVDA 2026-12-24 200/210C`). `mode` is `paper` (default) or `liv
   oversized bodies, auth, and that error details never reach the response. The database tests
   run against a real Postgres in CI.
 
+## Live feed and summary cache
+
+What the dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9)) will read.
+Both are public, so neither ever shows a position's size, a price or a dollar amount.
+
+```
+fine-print ─POST─► API ─► Postgres (commit)
+                    │
+                    └─► Redis: INCR summary:gen:<mode> + PUBLISH trades:new   (one round trip)
+                                          │
+                     one listener goroutine per API process
+                                          │
+                                   hub ─► every open /api/live/trades stream
+```
+
+**Summary** (`GET /api/summary?mode=paper`):
+
+```json
+{"mode": "paper", "trades": 42, "closed_trades": 17, "open_positions": 3, "win_rate": 0.588,
+ "realized_return_pct": 6.42, "last_trade_at": "2026-12-18T14:31:00Z", "computed_at": "..."}
+```
+
+- **P&L math.** Fills are matched first-in, first-out per instrument, longs and shorts, with the
+  option multiplier. `realized_return_pct` is realized P&L over the cost basis of what was
+  closed; `win_rate` is the share of closing fills that made money.
+- **Cached until the next trade.** The summary is computed once and kept in Redis under a key that
+  includes a per-mode generation number. Each new trade bumps the number in the same round trip
+  that announces it, so the old entry is never served again, and a summary computed from older
+  data while a trade lands can't overwrite the newer one. Entries also expire after 10 minutes.
+  `X-Cache: hit` or `miss` says which happened.
+- **No stampede.** When every open dashboard refetches right after a trade, one request queries
+  Postgres and the rest wait for its result.
+- **Works without Redis.** If Redis is down the summary is computed from Postgres every time.
+
+**Live feed** (`GET /api/live/trades`):
+
+```
+retry: 5000
+
+id: 43
+event: trade
+data: {"id":43,"instrument":"NVDA 2026-12-24 200C","symbol":"NVDA","asset":"option","side":"buy","mode":"paper","filled_at":"2026-12-18T14:31:00Z"}
+
+: ping
+```
+
+- **One fan-out goroutine.** A single goroutine reads new trades from Redis pub/sub and hands each
+  to every connected stream. Only new trades are announced, never replays of a retried request.
+- **Backpressure.** Each stream has a 32-event buffer, and handing an event over never waits. A
+  client that falls that far behind (a phone in a tunnel) is disconnected instead of slowing
+  everyone else; its browser reconnects after 5 seconds and refetches the summary. Each write
+  also has a 10-second deadline.
+- **Heartbeat.** A comment line every 25 seconds keeps idle streams open through Cloudflare, which
+  closes connections after about 100 seconds of silence.
+- **Limits.** At most 2,000 open streams (`LIVE_MAX_CLIENTS`), and 8 from one visitor address
+  (`LIVE_MAX_PER_IP`); over either, the answer is `503` or `429` with `Retry-After`.
+- **Outlives the server's timeouts.** Streams lift the normal 15-second read and 30-second write
+  timeouts for themselves and use the per-write deadline instead.
+- **Load tested.** [`api/internal/live/live_test.go`](api/internal/live/live_test.go) opens 1,000
+  real HTTP streams plus 20 clients that connect and never read, and sends 100 events at 50 a
+  second. Every reader gets every event (p99 about 16 ms on a 4-core machine), and exactly the 20
+  stalled clients are dropped. Through nginx with TLS and Redis in Docker Compose, 1,000 streams
+  got all 20 test trades with p50 13 ms and p99 22 ms from the ingest request to arrival.
+
 ## fine-print live dashboard
 
-Planned. The centerpiece: a live view of the bot's trades and performance.
+Planned. The centerpiece: a live view of the bot's trades and performance. The API side above is
+built; the page is [#9](https://github.com/chasechipres/personal-website/issues/9).
 
 - **Idempotent ingestion.** The trader sends each trade with an `Idempotency-Key`. A unique
   constraint in Postgres guarantees a retried request is stored exactly once, and the retry gets
@@ -208,7 +277,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 - **Concurrency.** One goroutine subscribes to new events and fans them out to every connected
   dashboard over Server-Sent Events, with backpressure so a slow client can't stall the rest.
 - **Caching.** P&L summaries are computed once and cached in Redis, invalidated when a new trade
-  arrives. Public read endpoints get short edge caching at Cloudflare.
+  arrives.
 - **Read-only by design.** The site holds no brokerage credentials and cannot place trades.
   Performance is shown as percentages and normalized values.
 
@@ -224,7 +293,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 - [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
 - [ ] Run the API on the VM with Docker Compose (repo side done; server steps in [API deploy](#api-deploy)) ([#6](https://github.com/chasechipres/personal-website/issues/6))
 - [x] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
-- [ ] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
+- [x] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
 - [ ] Live fine-print dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9))
 - [ ] Live GitHub activity card ([#10](https://github.com/chasechipres/personal-website/issues/10))
 - [ ] More projects, each with a short write-up
@@ -258,6 +327,10 @@ mise exec -- go test -race ./...              # tests (CI also runs gofmt and go
 # The database tests need a Postgres; without TEST_DATABASE_URL they're skipped
 docker run -d --rm --name api-test-db -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=test postgres:18-alpine
 TEST_DATABASE_URL='postgres://postgres:test@127.0.0.1:55432/postgres?sslmode=disable' mise exec -- go test -race ./...
+# Same for the Redis tests and TEST_REDIS_URL (they use database 15 and empty it)
+docker run -d --rm --name api-test-redis -p 127.0.0.1:56379:6379 redis:8-alpine
+TEST_REDIS_URL=redis://127.0.0.1:56379/15 mise exec -- go test -race ./internal/rdb/
+mise exec -- go test -short ./...             # skips the 1,000-stream load test
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o bin/api ./cmd/api  # for the VM
 ```
 
@@ -335,9 +408,15 @@ sudo cp /etc/nginx/sites-available/chasechipres /etc/nginx/sites-available/chase
 sudo install -m 644 deploy/nginx/chasechipres.conf /etc/nginx/sites-available/chasechipres
 sudo nginx -t && sudo systemctl reload nginx
 curl -fsS https://chasechipres.com/api/health
+
+# 7. nginx: room for live-feed viewers. Each viewer holds two connections (visitor and API), and
+#    Ubuntu's default of 768 per worker on this 1-core VM caps the feed at about 380 viewers.
+sudoedit /etc/nginx/nginx.conf           # in events { }: worker_connections 4096;
+                                         # at the top level: worker_rlimit_nofile 8192;
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-7. **Cloudflare:** Caching → Cache Rules → create a rule: *URI Path starts with `/api/`* →
+8. **Cloudflare:** Caching → Cache Rules → create a rule: *URI Path starts with `/api/`* →
    *Bypass cache*. (Cloudflare doesn't cache JSON by default and the API sends `no-store`; the
    rule makes it explicit and covers the live feed.)
 

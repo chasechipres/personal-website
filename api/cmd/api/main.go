@@ -14,13 +14,20 @@ import (
 	"time"
 
 	"github.com/chasechipres/personal-website/api/internal/config"
+	"github.com/chasechipres/personal-website/api/internal/live"
+	"github.com/chasechipres/personal-website/api/internal/rdb"
 	"github.com/chasechipres/personal-website/api/internal/server"
 	"github.com/chasechipres/personal-website/api/internal/store"
+	"github.com/chasechipres/personal-website/api/internal/summary"
 	"github.com/chasechipres/personal-website/api/internal/trades"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
 var version = "dev"
+
+// heartbeat keeps idle live streams open: Cloudflare drops a connection after about 100 seconds
+// without data.
+const heartbeat = 25 * time.Second
 
 func main() {
 	cfg, err := config.Load()
@@ -47,6 +54,27 @@ func main() {
 		os.Exit(1)
 	}
 	opts := server.Options{Logger: log, Version: version, Checks: map[string]server.Check{}}
+	var onShutdown []func()
+
+	// Redis first, so new trades can be announced as soon as ingestion starts.
+	var cache *rdb.Redis
+	if cfg.RedisURL != "" {
+		cache, err = rdb.Open(ctx, cfg.RedisURL)
+		if err != nil {
+			log.Error("redis", "err", err)
+			os.Exit(1)
+		}
+		defer cache.Close()
+		opts.Checks["redis"] = cache.Ping
+
+		hub := live.NewHub(cfg.LiveMaxClients, cfg.LiveMaxPerIP, 32)
+		go cache.Listen(ctx, hub, log)
+		opts.LiveTrades = live.Handler(hub, heartbeat, log)
+		// Open streams never finish on their own: end them so shutdown doesn't wait them out.
+		onShutdown = append(onShutdown, hub.Close)
+		log.Info("redis ready", "live_max_clients", cfg.LiveMaxClients)
+	}
+
 	if cfg.DatabaseURL != "" {
 		db, err := store.Open(ctx, cfg.DatabaseURL)
 		if err != nil {
@@ -59,11 +87,18 @@ func main() {
 			os.Exit(1)
 		}
 		opts.Checks["postgres"] = db.Ping
-		opts.IngestTrades = trades.Handler(db, cfg.IngestToken, log, time.Now)
+		var notify trades.Notifier
+		sum := &summary.Service{Fills: db.Fills, Log: log}
+		if cache != nil {
+			notify = cache
+			sum.Cache = cache
+		}
+		opts.IngestTrades = trades.Handler(db, cfg.IngestToken, log, time.Now, notify)
+		opts.Summary = sum.Handler()
 		log.Info("database ready", "ingest", cfg.IngestToken != "")
 	}
 
-	if err := run(ctx, cfg, opts, ln); err != nil {
+	if err := run(ctx, cfg, opts, ln, onShutdown...); err != nil {
 		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}
@@ -100,7 +135,7 @@ func newLogger(cfg config.Config) *slog.Logger {
 
 // run serves until ctx is cancelled (SIGINT or SIGTERM), then gives in-flight requests
 // cfg.ShutdownTimeout to finish.
-func run(ctx context.Context, cfg config.Config, opts server.Options, ln net.Listener) error {
+func run(ctx context.Context, cfg config.Config, opts server.Options, ln net.Listener, onShutdown ...func()) error {
 	log := opts.Logger
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
@@ -115,6 +150,9 @@ func run(ctx context.Context, cfg config.Config, opts server.Options, ln net.Lis
 		IdleTimeout:       120 * time.Second,
 		MaxHeaderBytes:    16 << 10,
 		ErrorLog:          slog.NewLogLogger(log.Handler(), slog.LevelWarn),
+	}
+	for _, f := range onShutdown {
+		srv.RegisterOnShutdown(f)
 	}
 
 	errc := make(chan error, 1)

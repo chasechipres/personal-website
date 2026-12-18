@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/chasechipres/personal-website/api/internal/summary"
 	"github.com/chasechipres/personal-website/api/internal/trades"
 )
 
@@ -144,4 +145,19 @@ func (p *Postgres) Insert(ctx context.Context, key string, hash []byte, t trades
 	}
 	r.ReceivedAt = r.ReceivedAt.UTC()
 	return r, false, nil
+}
+
+// Fills loads every trade for mode in the order it happened, for the P&L summary.
+func (p *Postgres) Fills(ctx context.Context, mode string) ([]summary.Fill, error) {
+	rows, err := p.pool.Query(ctx, `
+		SELECT instrument, side, quantity::float8, price::float8, multiplier, filled_at
+		FROM trades WHERE mode = $1 ORDER BY filled_at, id`, mode)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (summary.Fill, error) {
+		var f summary.Fill
+		err := row.Scan(&f.Instrument, &f.Side, &f.Quantity, &f.Price, &f.Multiplier, &f.FilledAt)
+		return f, err
+	})
 }
