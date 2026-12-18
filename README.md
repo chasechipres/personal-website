@@ -16,7 +16,7 @@ and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-drive
 | Edge | Cloudflare (DNS, CDN, TLS) | Live |
 | Hosting | Oracle Cloud, Ubuntu 24.04 on ARM (VM.Standard.A1.Flex, 1 OCPU / 6 GB) | Live |
 | API | Go (standard library, `log/slog`) | In repo, not deployed |
-| Database | Postgres 18 | Container in repo, schema next |
+| Database | Postgres 18 (pgx driver) | Schema and ingestion in repo, not deployed |
 | Cache and live fan-out | Redis 8 | Container in repo, not used yet |
 | Containers | Docker Compose, distroless API image | In repo, not deployed |
 | CI/CD | GitHub Actions | Live |
@@ -124,10 +124,11 @@ The Go service in [`api/`](api/). It isn't deployed yet: running it on the VM is
 | Route | Does |
 |---|---|
 | `GET /api/health` | Liveness: `200 {"status":"ok","version":"..."}` while the process is up |
-| `GET /api/ready` | Readiness: `200` when every dependency check passes, `503` with each check's state if not (Postgres and Redis checks arrive with them) |
+| `GET /api/ready` | Readiness: `200` when every dependency check passes, `503` with each check's state if not |
+| `POST /api/ingest/trades` | fine-print reports a fill. Bearer token and `Idempotency-Key` required; see [Trade ingestion](#trade-ingestion) |
 
-- **Standard library only.** `net/http` routing and `log/slog`; no framework or third-party
-  modules yet.
+- **Small dependency list.** `net/http` routing and `log/slog` from the standard library; the
+  only third-party module is [pgx](https://github.com/jackc/pgx), the Postgres driver.
 - **Structured logs.** One JSON line per request with method, path, status, bytes, duration and a
   request ID. The ID is taken from `X-Request-ID` when it's safe to log, otherwise generated, and
   is echoed back in the response.
@@ -163,6 +164,40 @@ The Go service in [`api/`](api/). It isn't deployed yet: running it on the VM is
 - **Redis holds nothing that matters.** It keeps no data on disk and evicts freely; Postgres is the
   source of truth.
 
+## Trade ingestion
+
+fine-print pushes each fill to `POST /api/ingest/trades`; the site never connects to the trader.
+
+```http
+POST /api/ingest/trades
+Authorization: Bearer <INGEST_TOKEN>
+Idempotency-Key: <unique per fill, 1-128 of A-Z a-z 0-9 . _ : ->
+Content-Type: application/json
+
+{"instrument": "NVDA 2026-12-24 200C", "symbol": "NVDA", "asset": "option", "side": "buy",
+ "quantity": 2, "price": 3.45, "multiplier": 100, "filled_at": "2026-12-18T14:31:00Z", "mode": "paper"}
+```
+
+`instrument` is fine-print's position key: a stock symbol, a contract (`NVDA 2026-12-24 200C`) or
+a debit spread (`NVDA 2026-12-24 200/210C`). `mode` is `paper` (default) or `live`. The answer is
+`201 {"id", "idempotency_key", "received_at"}`.
+
+- **Exactly once.** `idempotency_key` is unique in Postgres. A retry with the same key and the
+  same trade gets the original `201` response back with `Idempotent-Replayed: true` and stores
+  nothing new, even when many copies arrive at once. The same key with a different trade is
+  refused with `422`.
+- **Strict input.** One JSON object of at most 16 KB, no unknown fields, every field checked
+  (sides, assets, symbol and contract format, positive quantity, multiplier 1 for stock and 100
+  for options, fill time not in the future). All problems come back together in a `422`.
+  Database constraints repeat the key rules.
+- **Auth.** The token is compared in constant time; a missing or wrong one gets `401`. Without
+  `INGEST_TOKEN` set, ingestion answers `503`.
+- **Migrations** are SQL files in [`api/internal/store/migrations/`](api/internal/store/migrations/),
+  embedded in the binary and applied in order at startup under a lock.
+- **Tests** cover duplicates, 25 concurrent copies of one request, a reused key, malformed and
+  oversized bodies, auth, and that error details never reach the response. The database tests
+  run against a real Postgres in CI.
+
 ## fine-print live dashboard
 
 Planned. The centerpiece: a live view of the bot's trades and performance.
@@ -188,7 +223,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 - [ ] Pre-launch quality pass: custom 404, social preview, keyboard and zoom checks ([#4](https://github.com/chasechipres/personal-website/issues/4))
 - [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
 - [ ] Run the API on the VM with Docker Compose (repo side done; server steps in [API deploy](#api-deploy)) ([#6](https://github.com/chasechipres/personal-website/issues/6))
-- [ ] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
+- [x] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
 - [ ] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
 - [ ] Live fine-print dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9))
 - [ ] Live GitHub activity card ([#10](https://github.com/chasechipres/personal-website/issues/10))
@@ -219,6 +254,10 @@ The API, from `api/`:
 mise exec -- go run ./cmd/api                 # http://localhost:8080/api/health
 LOG_FORMAT=text mise exec -- go run ./cmd/api # readable logs
 mise exec -- go test -race ./...              # tests (CI also runs gofmt and go vet)
+
+# The database tests need a Postgres; without TEST_DATABASE_URL they're skipped
+docker run -d --rm --name api-test-db -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=test postgres:18-alpine
+TEST_DATABASE_URL='postgres://postgres:test@127.0.0.1:55432/postgres?sslmode=disable' mise exec -- go test -race ./...
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o bin/api ./cmd/api  # for the VM
 ```
 
@@ -275,7 +314,9 @@ go-ahead. After that, deploys are one click.
 sudo install -d -m 750 /opt/chasechipres
 sudo install -m 644 deploy/docker-compose.yml /opt/chasechipres/
 sudo install -m 600 deploy/.env.example /opt/chasechipres/.env
-sudoedit /opt/chasechipres/.env          # set POSTGRES_PASSWORD to the output of: openssl rand -hex 32
+sudoedit /opt/chasechipres/.env          # set POSTGRES_PASSWORD and INGEST_TOKEN, each to the output of:
+                                         #   openssl rand -hex 32
+                                         # (INGEST_TOKEN also goes into fine-print's config)
 
 # 3. Start Postgres and Redis
 sudo docker compose --project-directory /opt/chasechipres up -d --wait postgres redis

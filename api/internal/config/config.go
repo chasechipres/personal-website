@@ -19,6 +19,11 @@ type Config struct {
 	LogFormat string
 	// ShutdownTimeout is how long in-flight requests get to finish after SIGTERM.
 	ShutdownTimeout time.Duration
+	// DatabaseURL is a postgres:// URL. Empty runs the API without a database (health only).
+	DatabaseURL string
+	// IngestToken is the bearer token fine-print sends to POST /api/ingest/trades. Empty turns
+	// ingestion off.
+	IngestToken string
 }
 
 // Load reads the config from the environment, using defaults for anything unset.
@@ -52,6 +57,15 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 		return Config{}, fmt.Errorf("SHUTDOWN_TIMEOUT: want a positive duration like 10s, got %q", get("SHUTDOWN_TIMEOUT", ""))
 	}
 	cfg.ShutdownTimeout = d
+
+	cfg.DatabaseURL = get("DATABASE_URL", "")
+	cfg.IngestToken = get("INGEST_TOKEN", "")
+	if cfg.IngestToken != "" && len(cfg.IngestToken) < 32 {
+		return Config{}, fmt.Errorf("INGEST_TOKEN: use at least 32 characters (openssl rand -hex 32)")
+	}
+	if cfg.IngestToken != "" && cfg.DatabaseURL == "" {
+		return Config{}, fmt.Errorf("INGEST_TOKEN is set but DATABASE_URL isn't: ingestion needs the database")
+	}
 
 	return cfg, nil
 }

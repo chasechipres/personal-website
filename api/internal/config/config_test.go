@@ -50,15 +50,30 @@ func TestBlankUsesDefault(t *testing.T) {
 
 func TestInvalid(t *testing.T) {
 	for name, m := range map[string]map[string]string{
-		"level":    {"LOG_LEVEL": "loud"},
-		"format":   {"LOG_FORMAT": "xml"},
-		"timeout":  {"SHUTDOWN_TIMEOUT": "soon"},
-		"negative": {"SHUTDOWN_TIMEOUT": "-1s"},
+		"level":       {"LOG_LEVEL": "loud"},
+		"format":      {"LOG_FORMAT": "xml"},
+		"timeout":     {"SHUTDOWN_TIMEOUT": "soon"},
+		"negative":    {"SHUTDOWN_TIMEOUT": "-1s"},
+		"short token": {"DATABASE_URL": "postgres://x", "INGEST_TOKEN": "short"},
+		"token no db": {"INGEST_TOKEN": "0123456789abcdef0123456789abcdef"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := FromLookup(env(m)); err == nil {
 				t.Fatal("expected an error")
 			}
 		})
+	}
+}
+
+func TestDatabaseAndToken(t *testing.T) {
+	cfg, err := FromLookup(env(map[string]string{
+		"DATABASE_URL": "postgres://u:p@db:5432/x",
+		"INGEST_TOKEN": "0123456789abcdef0123456789abcdef",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.DatabaseURL != "postgres://u:p@db:5432/x" || cfg.IngestToken == "" {
+		t.Fatalf("unexpected config: %+v", cfg)
 	}
 }

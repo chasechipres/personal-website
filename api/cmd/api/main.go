@@ -15,6 +15,8 @@ import (
 
 	"github.com/chasechipres/personal-website/api/internal/config"
 	"github.com/chasechipres/personal-website/api/internal/server"
+	"github.com/chasechipres/personal-website/api/internal/store"
+	"github.com/chasechipres/personal-website/api/internal/trades"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -44,7 +46,24 @@ func main() {
 		log.Error("listen", "addr", cfg.Addr, "err", err)
 		os.Exit(1)
 	}
-	if err := run(ctx, cfg, log, ln); err != nil {
+	opts := server.Options{Logger: log, Version: version, Checks: map[string]server.Check{}}
+	if cfg.DatabaseURL != "" {
+		db, err := store.Open(ctx, cfg.DatabaseURL)
+		if err != nil {
+			log.Error("database", "err", err)
+			os.Exit(1)
+		}
+		defer db.Close()
+		if err := db.Migrate(ctx); err != nil {
+			log.Error("migrate", "err", err)
+			os.Exit(1)
+		}
+		opts.Checks["postgres"] = db.Ping
+		opts.IngestTrades = trades.Handler(db, cfg.IngestToken, log, time.Now)
+		log.Info("database ready", "ingest", cfg.IngestToken != "")
+	}
+
+	if err := run(ctx, cfg, opts, ln); err != nil {
 		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}
@@ -81,9 +100,14 @@ func newLogger(cfg config.Config) *slog.Logger {
 
 // run serves until ctx is cancelled (SIGINT or SIGTERM), then gives in-flight requests
 // cfg.ShutdownTimeout to finish.
-func run(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
+func run(ctx context.Context, cfg config.Config, opts server.Options, ln net.Listener) error {
+	log := opts.Logger
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+		opts.Logger = log
+	}
 	srv := &http.Server{
-		Handler: server.New(server.Options{Logger: log, Version: version}),
+		Handler: server.New(opts),
 		// Timeouts stop slow or stuck clients from holding connections open.
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

@@ -17,6 +17,7 @@ services:
     env_file: .env
     environment:
       API_ADDR: ":8080"
+      DATABASE_URL: postgres://${POSTGRES_USER:-chasechipres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-chasechipres}?sslmode=disable
     ports:
       - "127.0.0.1:8080:8080"
     networks: [edge, backend]
