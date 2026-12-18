@@ -1,0 +1,11 @@
+# Refreshes the Cloudflare ranges once a day. Installed at /etc/systemd/system/cloudflare-only.timer.
+[Unit]
+Description=Refresh the Cloudflare-only firewall rules daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
