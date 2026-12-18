@@ -3,8 +3,8 @@
 Source for [chasechipres.com](https://chasechipres.com): a personal site, a home for my projects,
 and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-driven trading agent.
 
-> **Status:** v1 is live. The static site and deploy pipeline are done; the Go API and live
-> dashboard are next. Built in the open: see the [roadmap](#roadmap) and
+> **Status:** v1 is live. The static site and deploy pipeline are done. The Go API's foundation is
+> in the repo but not deployed yet; the database, live feed and dashboard are next. Built in the open: see the [roadmap](#roadmap) and
 > [issues](https://github.com/chasechipres/personal-website/issues).
 
 ## Stack
@@ -15,7 +15,7 @@ and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-drive
 | Serving | nginx | Live |
 | Edge | Cloudflare (DNS, CDN, TLS) | Live |
 | Hosting | Oracle Cloud, Ubuntu 24.04 on ARM (VM.Standard.A1.Flex, 1 OCPU / 6 GB) | Live |
-| API | Go | Planned |
+| API | Go (standard library, `log/slog`) | In repo, not deployed |
 | Database | Postgres | Planned |
 | Cache and live fan-out | Redis | Planned |
 | Containers | Docker Compose | Planned |
@@ -27,7 +27,8 @@ What's running today.
 
 **Deploys and operations**
 - **Pull-request workflow.** `main` is protected: changes land through squash-merged pull
-  requests, and a required CI check (install, lint, build) must pass first. Force-pushes and
+  requests, and a required CI check (site install, lint and build; API format, vet, tests and an
+  arm64 build) must pass first. Force-pushes and
   branch deletion are blocked, and the rules have no admin bypass.
 - **No Claude attribution.** A `commit-msg` hook refuses commit messages with Claude
   Co-Authored-By lines, the `noreply@anthropic.com` address, session links or "Generated with Claude
@@ -114,6 +115,30 @@ nginx, the static site, the Go API, Postgres and Redis all run on one VM.
 - **Postgres** stores every trade. **Redis** caches computed summaries and fans live events out
   to every open dashboard.
 
+## API
+
+The Go service in [`api/`](api/). It isn't deployed yet: running it on the VM is
+[#6](https://github.com/chasechipres/personal-website/issues/6).
+
+| Route | Does |
+|---|---|
+| `GET /api/health` | Liveness: `200 {"status":"ok","version":"..."}` while the process is up |
+| `GET /api/ready` | Readiness: `200` when every dependency check passes, `503` with each check's state if not (Postgres and Redis checks arrive with them) |
+
+- **Standard library only.** `net/http` routing and `log/slog`; no framework or third-party
+  modules yet.
+- **Structured logs.** One JSON line per request with method, path, status, bytes, duration and a
+  request ID. The ID is taken from `X-Request-ID` when it's safe to log, otherwise generated, and
+  is echoed back in the response.
+- **Fails safe.** A panic in a handler is logged with its stack and returns a plain `500`; error
+  details stay in the log, not the response. Health responses are never cached.
+- **Timeouts.** Header, read, write and idle timeouts, and a 16 KB header limit, so slow or stuck
+  clients can't hold connections open.
+- **Graceful shutdown.** On `SIGTERM` (what Docker sends) it stops accepting connections and gives
+  in-flight requests `SHUTDOWN_TIMEOUT` to finish.
+- **Config from the environment.** Every setting is an env var with a safe default; see
+  [`api/.env.example`](api/.env.example). Bad values stop startup with a clear message.
+
 ## fine-print live dashboard
 
 Planned. The centerpiece: a live view of the bot's trades and performance.
@@ -137,7 +162,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 - [ ] Only accept web traffic from Cloudflare ([#2](https://github.com/chasechipres/personal-website/issues/2))
 - [ ] Server hygiene: backups, unused user, update cadence ([#3](https://github.com/chasechipres/personal-website/issues/3))
 - [ ] Pre-launch quality pass: custom 404, social preview, keyboard and zoom checks ([#4](https://github.com/chasechipres/personal-website/issues/4))
-- [ ] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
+- [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
 - [ ] Run the API on the VM with Docker Compose ([#6](https://github.com/chasechipres/personal-website/issues/6))
 - [ ] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
 - [ ] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
@@ -150,7 +175,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 ```
 web/      Next.js app (pages, components, project content)
 deploy/   deploy script, nginx config and server setup (deploy/server/)
-api/      Go service (planned)
+api/      Go API (cmd/api entry point, internal/ packages)
 ```
 
 ## Development
@@ -161,6 +186,15 @@ Tool versions are pinned in `mise.toml` so Windows and macOS builds match.
 mise install                      # Node, pnpm and Go at the pinned versions
 mise exec -C web -- pnpm install  # also turns on the git hooks in .githooks/
 mise exec -C web -- pnpm dev      # http://localhost:3000
+```
+
+The API, from `api/`:
+
+```bash
+mise exec -- go run ./cmd/api                 # http://localhost:8080/api/health
+LOG_FORMAT=text mise exec -- go run ./cmd/api # readable logs
+mise exec -- go test -race ./...              # tests (CI also runs gofmt and go vet)
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o bin/api ./cmd/api  # for the VM
 ```
 
 `pnpm install` sets `core.hooksPath` to `.githooks/`, whose `commit-msg` hook refuses Claude
@@ -174,7 +208,7 @@ Claude Code commands (in `.claude/skills/`):
 | `/stop-web-server` | Stops whatever node process holds port 3000 |
 | `/rollback` | Shows the live and previous releases, then (after you confirm) rolls back through the Deploy workflow |
 
-The VM is ARM (`aarch64`): Go builds will use `GOARCH=arm64`, and Docker images will be built
+The VM is ARM (`aarch64`): Go builds use `GOARCH=arm64`, and Docker images will be built
 for `linux/arm64`.
 
 ## Deploy
