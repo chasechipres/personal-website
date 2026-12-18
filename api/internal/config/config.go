@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -24,6 +25,12 @@ type Config struct {
 	// IngestToken is the bearer token fine-print sends to POST /api/ingest/trades. Empty turns
 	// ingestion off.
 	IngestToken string
+	// RedisURL is a redis:// URL. Empty runs without the summary cache and the live feed.
+	RedisURL string
+	// LiveMaxClients caps open live-feed connections in total.
+	LiveMaxClients int
+	// LiveMaxPerIP caps open live-feed connections from one visitor address.
+	LiveMaxPerIP int
 }
 
 // Load reads the config from the environment, using defaults for anything unset.
@@ -67,5 +74,21 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 		return Config{}, fmt.Errorf("INGEST_TOKEN is set but DATABASE_URL isn't: ingestion needs the database")
 	}
 
+	cfg.RedisURL = get("REDIS_URL", "")
+	if cfg.LiveMaxClients, err = positiveInt(get("LIVE_MAX_CLIENTS", "2000")); err != nil {
+		return Config{}, fmt.Errorf("LIVE_MAX_CLIENTS: %w", err)
+	}
+	if cfg.LiveMaxPerIP, err = positiveInt(get("LIVE_MAX_PER_IP", "8")); err != nil {
+		return Config{}, fmt.Errorf("LIVE_MAX_PER_IP: %w", err)
+	}
+
 	return cfg, nil
+}
+
+func positiveInt(s string) (int, error) {
+	n, err := strconv.Atoi(s)
+	if err != nil || n <= 0 {
+		return 0, fmt.Errorf("want a positive whole number, got %q", s)
+	}
+	return n, nil
 }

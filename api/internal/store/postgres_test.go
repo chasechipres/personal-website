@@ -155,3 +155,31 @@ func TestConstraintsBackUpValidation(t *testing.T) {
 		t.Fatal("database accepted an invalid side")
 	}
 }
+
+func TestFillsInOrderPerMode(t *testing.T) {
+	db, ctx := testDB(t), context.Background()
+	at := time.Date(2026, 12, 18, 15, 0, 0, 0, time.UTC)
+	add := func(key, side, mode string, minute int) {
+		tr := trade()
+		tr.Side, tr.Mode, tr.FilledAt = side, mode, at.Add(time.Duration(minute)*time.Minute)
+		if _, _, err := db.Insert(ctx, key, tr.Hash(), tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Inserted out of order: the sell arrives before the buy it closes.
+	add("sell", "sell", "paper", 10)
+	add("buy", "buy", "paper", 0)
+	add("live", "buy", "live", 5)
+
+	fills, err := db.Fills(ctx, "paper")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fills) != 2 || fills[0].Side != "buy" || fills[1].Side != "sell" {
+		t.Fatalf("fills %+v", fills)
+	}
+	f := fills[0]
+	if f.Instrument != "NVDA 2026-12-24 200C" || f.Quantity != 2 || f.Price != 3.45 || f.Multiplier != 100 || !f.FilledAt.Equal(at) {
+		t.Fatalf("fill %+v", f)
+	}
+}
