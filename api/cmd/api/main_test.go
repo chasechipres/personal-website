@@ -12,6 +12,31 @@ import (
 	"github.com/chasechipres/personal-website/api/internal/config"
 )
 
+func TestHealthcheck(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() {
+		done <- run(ctx, config.Config{ShutdownTimeout: time.Second}, slog.New(slog.DiscardHandler), ln)
+	}()
+	_, port, _ := net.SplitHostPort(ln.Addr().String())
+
+	if err := healthcheck(":" + port); err != nil {
+		t.Fatalf("healthy server reported unhealthy: %v", err)
+	}
+	cancel()
+	<-done
+	if err := healthcheck(":" + port); err == nil {
+		t.Fatal("stopped server reported healthy")
+	}
+	if err := healthcheck("no-port"); err == nil {
+		t.Fatal("bad address accepted")
+	}
+}
+
 // The server answers while running and run returns cleanly once its context is cancelled,
 // letting a request that's already in flight finish first.
 func TestRunGracefulShutdown(t *testing.T) {

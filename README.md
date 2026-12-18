@@ -16,9 +16,9 @@ and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-drive
 | Edge | Cloudflare (DNS, CDN, TLS) | Live |
 | Hosting | Oracle Cloud, Ubuntu 24.04 on ARM (VM.Standard.A1.Flex, 1 OCPU / 6 GB) | Live |
 | API | Go (standard library, `log/slog`) | In repo, not deployed |
-| Database | Postgres | Planned |
-| Cache and live fan-out | Redis | Planned |
-| Containers | Docker Compose | Planned |
+| Database | Postgres 18 | Container in repo, schema next |
+| Cache and live fan-out | Redis 8 | Container in repo, not used yet |
+| Containers | Docker Compose, distroless API image | In repo, not deployed |
 | CI/CD | GitHub Actions | Live |
 
 ## Capabilities
@@ -28,7 +28,8 @@ What's running today.
 **Deploys and operations**
 - **Pull-request workflow.** `main` is protected: changes land through squash-merged pull
   requests, and a required CI check (site install, lint and build; API format, vet, tests and an
-  arm64 build) must pass first. Force-pushes and
+  arm64 build; compose file and shell script checks) must pass first. A second job builds the
+  API's arm64 container image. Force-pushes and
   branch deletion are blocked, and the rules have no admin bypass.
 - **No Claude attribution.** A `commit-msg` hook refuses commit messages with Claude
   Co-Authored-By lines, the `noreply@anthropic.com` address, session links or "Generated with Claude
@@ -138,6 +139,29 @@ The Go service in [`api/`](api/). It isn't deployed yet: running it on the VM is
   in-flight requests `SHUTDOWN_TIMEOUT` to finish.
 - **Config from the environment.** Every setting is an env var with a safe default; see
   [`api/.env.example`](api/.env.example). Bad values stop startup with a clear message.
+- **Small, locked-down container.** [`api/Dockerfile`](api/Dockerfile) cross-compiles a static
+  binary into a distroless image (about 4 MB) with no shell, running as a non-root user. Docker's
+  health check runs the binary itself (`/api -healthcheck`).
+
+## Backend on the VM
+
+[`deploy/docker-compose.yml`](deploy/docker-compose.yml) runs the API, Postgres and Redis.
+
+- **Nothing new faces the internet.** Postgres and Redis are on an internal Docker network with no
+  published ports and no route out. The API is published on `127.0.0.1:8080` only, and nginx
+  proxies `/api/` to it, so every request still comes through Cloudflare and nginx.
+- **Hardened containers.** Read-only filesystems where possible, all Linux capabilities dropped
+  from the API, `no-new-privileges`, memory and process limits, and rotated logs.
+- **nginx.** `/api/` gets a 64 KB body limit, short timeouts, the visitor's real IP from
+  Cloudflare, and nginx's request ID passed to the API so both logs share it. `/api/live/` is set
+  up for Server-Sent Events: no buffering and hour-long timeouts.
+- **Safe API releases.** Images are built off the VM (the VM's 1 OCPU stays free) and uploaded as
+  a file. A root-owned script on the VM, the only thing the `deploy` user may run with sudo, loads
+  the image, keeps the old one as `previous`, and switches over only if the new container passes
+  its health check within 60 seconds; otherwise it puts the old one back by itself. Rollback is
+  one command.
+- **Redis holds nothing that matters.** It keeps no data on disk and evicts freely; Postgres is the
+  source of truth.
 
 ## fine-print live dashboard
 
@@ -163,7 +187,7 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 - [ ] Server hygiene: backups, unused user, update cadence ([#3](https://github.com/chasechipres/personal-website/issues/3))
 - [ ] Pre-launch quality pass: custom 404, social preview, keyboard and zoom checks ([#4](https://github.com/chasechipres/personal-website/issues/4))
 - [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
-- [ ] Run the API on the VM with Docker Compose ([#6](https://github.com/chasechipres/personal-website/issues/6))
+- [ ] Run the API on the VM with Docker Compose (repo side done; server steps in [API deploy](#api-deploy)) ([#6](https://github.com/chasechipres/personal-website/issues/6))
 - [ ] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
 - [ ] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
 - [ ] Live fine-print dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9))
@@ -174,7 +198,8 @@ Planned. The centerpiece: a live view of the bot's trades and performance.
 
 ```
 web/      Next.js app (pages, components, project content)
-deploy/   deploy script, nginx config and server setup (deploy/server/)
+deploy/   site deploy script, nginx config, server setup (deploy/server/), backend compose file and
+          API deploy scripts (deploy/api/)
 api/      Go API (cmd/api entry point, internal/ packages)
 ```
 
@@ -208,7 +233,7 @@ Claude Code commands (in `.claude/skills/`):
 | `/stop-web-server` | Stops whatever node process holds port 3000 |
 | `/rollback` | Shows the live and previous releases, then (after you confirm) rolls back through the Deploy workflow |
 
-The VM is ARM (`aarch64`): Go builds use `GOARCH=arm64`, and Docker images will be built
+The VM is ARM (`aarch64`): Go builds use `GOARCH=arm64`, and Docker images are built
 for `linux/arm64`.
 
 ## Deploy
@@ -234,6 +259,62 @@ deploy/deploy.sh --rollback  # switch back to the previous release
   alias in `~/.ssh/config`. The server's IP is intentionally kept out of this repo so Cloudflare
   can't be bypassed; CI reads it from the `DEPLOY_HOST_IP` secret.
 - Needs `mise`, `ssh`, `tar` and `curl`. On Windows, run it from Git Bash.
+
+## API deploy
+
+**Not set up on the VM yet.** The one-time steps below change the live server, so they wait for a
+go-ahead. After that, deploys are one click.
+
+**One-time server setup** (over SSH as an admin user):
+
+```bash
+# 1. Docker Engine and the compose plugin, from Docker's apt repository
+#    (https://docs.docker.com/engine/install/ubuntu/). Check with: sudo docker compose version
+
+# 2. The compose file and its secrets, readable by root only
+sudo install -d -m 750 /opt/chasechipres
+sudo install -m 644 deploy/docker-compose.yml /opt/chasechipres/
+sudo install -m 600 deploy/.env.example /opt/chasechipres/.env
+sudoedit /opt/chasechipres/.env          # set POSTGRES_PASSWORD to the output of: openssl rand -hex 32
+
+# 3. Start Postgres and Redis
+sudo docker compose --project-directory /opt/chasechipres up -d --wait postgres redis
+
+# 4. Let the deploy user upload images and run the update script, and nothing else
+sudo install -d -o deploy -g deploy -m 750 /var/www/chasechipres/api-images
+sudo install -m 755 deploy/api/update.sh /usr/local/sbin/chasechipres-api-update
+echo 'deploy ALL=(root) NOPASSWD: /usr/local/sbin/chasechipres-api-update "", /usr/local/sbin/chasechipres-api-update --rollback' \
+  | sudo tee /etc/sudoers.d/chasechipres-api >/dev/null
+sudo chmod 440 /etc/sudoers.d/chasechipres-api && sudo visudo -cf /etc/sudoers.d/chasechipres-api
+
+# 5. First API release: run Actions → Deploy API (or deploy/api/deploy.sh from a laptop)
+
+# 6. nginx: proxy /api/ to the API
+sudo cp /etc/nginx/sites-available/chasechipres /etc/nginx/sites-available/chasechipres.bak
+sudo install -m 644 deploy/nginx/chasechipres.conf /etc/nginx/sites-available/chasechipres
+sudo nginx -t && sudo systemctl reload nginx
+curl -fsS https://chasechipres.com/api/health
+```
+
+7. **Cloudflare:** Caching → Cache Rules → create a rule: *URI Path starts with `/api/`* →
+   *Bypass cache*. (Cloudflare doesn't cache JSON by default and the API sends `no-store`; the
+   rule makes it explicit and covers the live feed.)
+
+The `deploy` user's sudo rule allows exactly the two commands above (`""` means "with no
+arguments"). The script only accepts an
+image named `chasechipres-api:<git sha>`, and the compose file runs the API as a non-root user
+with no capabilities, whatever the image says.
+
+**Deploying the API:** Actions → Deploy API → Run workflow → `deploy` builds `main`'s API for
+linux/arm64, uploads it, switches over and checks `https://chasechipres.com/api/health` reports
+the new commit. From a laptop: `deploy/api/deploy.sh`. Merges don't deploy the API by themselves
+yet.
+
+**Rolling back:** the same workflow with `rollback`, or `deploy/api/deploy.sh --rollback`. On the
+VM itself: `sudo chasechipres-api-update --rollback`.
+
+**Operating it** on the VM: `cd /opt/chasechipres && sudo docker compose ps` for status, and
+`sudo docker compose logs -f api` for logs.
 
 ## Server setup
 

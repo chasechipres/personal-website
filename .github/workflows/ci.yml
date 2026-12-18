@@ -37,5 +37,20 @@ jobs:
       - name: API build for the VM (linux/arm64)
         working-directory: api
         run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o /dev/null ./cmd/api
+      - name: Check the compose file
+        run: |
+          sed 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci/' deploy/.env.example > deploy/.env
+          docker compose -f deploy/docker-compose.yml config -q
       - name: Check shell scripts parse
-        run: bash -n deploy/deploy.sh && bash -n deploy/server/cloudflare-only.sh && bash -n .claude/hooks/docs-check.sh && sh -n .githooks/commit-msg && sh -n .githooks/no-attribution
+        run: bash -n deploy/deploy.sh && bash -n deploy/api/deploy.sh && bash -n deploy/api/update.sh && bash -n deploy/server/cloudflare-only.sh && bash -n .claude/hooks/docs-check.sh && sh -n .githooks/commit-msg && sh -n .githooks/no-attribution
+
+  # Builds the API's container image for the VM's CPU (linux/arm64). Nothing is pushed.
+  api-image:
+    name: api-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build linux/arm64 image
+        run: docker buildx build --platform linux/arm64 --build-arg VERSION=${{ github.sha }} -t chasechipres-api:ci api/

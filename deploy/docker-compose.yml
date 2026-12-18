@@ -1,0 +1,84 @@
+# Backend services on the web VM: the Go API, Postgres and Redis.
+#
+# Installed at /opt/chasechipres/docker-compose.yml with its .env beside it (see deploy/.env.example
+# and README → API deploy). Postgres and Redis sit on an internal network with no published ports,
+# so only the API can reach them. The API is published on 127.0.0.1:8080 only, where nginx proxies
+# /api/ to it; nothing here is reachable from the internet directly.
+name: chasechipres
+
+services:
+  api:
+    # Loaded by deploy/api/update.sh from an image built off the VM; "current" is the live one and
+    # "previous" is kept for rollback.
+    image: chasechipres-api:current
+    restart: unless-stopped
+    # Run as the distroless "nonroot" user whatever the image says.
+    user: "65532:65532"
+    env_file: .env
+    environment:
+      API_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [edge, backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 256
+    stop_grace_period: 15s
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chasechipres}
+      POSTGRES_USER: ${POSTGRES_USER:-chasechipres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks: [backend]
+    healthcheck:
+      # $$ passes a literal $ through to the container's shell.
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    shm_size: 128m
+    logging: *logging
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # A cache and live-event bus: Postgres is the source of truth, so Redis keeps nothing on disk
+    # and may evict anything.
+    command: ["redis-server", "--appendonly", "no", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    logging: *logging
+
+networks:
+  # Only the API joins this one, so its port can be published to localhost.
+  edge: {}
+  # No route out and no published ports: only containers on it can reach Postgres and Redis.
+  backend:
+    internal: true
+
+volumes:
+  pgdata: {}
