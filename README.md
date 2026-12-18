@@ -297,7 +297,6 @@ built; the page is [#9](https://github.com/chasechipres/personal-website/issues/
 - [x] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
 - [x] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
 - [ ] Live fine-print dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9))
-- [ ] Live GitHub activity card ([#10](https://github.com/chasechipres/personal-website/issues/10))
 - [ ] More projects, each with a short write-up
 
 ## Repo layout
