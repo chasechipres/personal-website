@@ -34,6 +34,7 @@ export const projects: Project[] = [
       "A private money overview that runs on your own computer: bank accounts through Plaid, budgets with this month's pace, and insights from Claude.",
     tags: ["TypeScript", "Next.js", "Plaid", "SQLite", "Claude Code"],
     repo: "https://github.com/chasechipres/runway",
+    demo: "https://chasechipres.github.io/runway/",
     image: {
       src: "/projects/runway.jpg",
       width: 800,
