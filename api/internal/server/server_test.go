@@ -135,15 +135,22 @@ func TestPanicRecovered(t *testing.T) {
 func TestAccessLog(t *testing.T) {
 	var logs bytes.Buffer
 	h := New(Options{Logger: slog.New(slog.NewJSONHandler(&logs, nil))})
-	do(t, h, "GET", "/api/health", map[string]string{"X-Request-ID": "req-1"})
+	do(t, h, "GET", "/api/health", nil)
+	if logs.Len() != 0 {
+		t.Fatalf("successful health checks should log at debug only: %s", logs.String())
+	}
+	do(t, h, "GET", "/api/ready", map[string]string{"X-Request-ID": "req-1"})
 
 	var line map[string]any
 	if err := json.Unmarshal(logs.Bytes(), &line); err != nil {
 		t.Fatalf("log is not one JSON line: %q", logs.String())
 	}
-	for k, want := range map[string]any{"msg": "request", "method": "GET", "path": "/api/health", "status": float64(200), "request_id": "req-1"} {
+	for k, want := range map[string]any{"msg": "request", "method": "GET", "path": "/api/ready", "status": float64(200), "request_id": "req-1"} {
 		if line[k] != want {
 			t.Fatalf("log %s = %v, want %v", k, line[k], want)
 		}
+	}
+	if _, ok := line["duration_ms"].(float64); !ok {
+		t.Fatalf("log has no duration_ms: %v", line)
 	}
 }

@@ -6,6 +6,10 @@ on:
     paths:
       - "web/**"
       - "deploy/**"
+      # Backend files don't change the static site; the API has its own workflow (api-deploy.yml).
+      - "!deploy/api/**"
+      - "!deploy/docker-compose.yml"
+      - "!deploy/.env.example"
       - "mise.toml"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:

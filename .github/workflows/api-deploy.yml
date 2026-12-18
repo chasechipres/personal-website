@@ -1,0 +1,56 @@
+name: Deploy API
+
+# Builds the Go API image for the VM (linux/arm64), uploads it and switches to it with
+# deploy/api/deploy.sh. Manual only for now: run it from Actions → Deploy API once the one-time
+# server setup in the README (API deploy) is done. Switching it to run on every merge that touches
+# api/ is a one-line change for later.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy builds and ships main's API; rollback switches to the previous image"
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://chasechipres.com/api/health
+    env:
+      DEPLOY_HOST: chasechipres-deploy
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_IP: ${{ secrets.DEPLOY_HOST_IP }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host %s\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' \
+            "$DEPLOY_HOST" "$DEPLOY_HOST_IP" > ~/.ssh/config
+
+      - uses: docker/setup-buildx-action@v3
+        if: inputs.action == 'deploy'
+
+      - name: Roll back
+        if: inputs.action == 'rollback'
+        run: deploy/api/deploy.sh --rollback
+
+      - name: Build, ship, verify
+        if: inputs.action == 'deploy'
+        run: deploy/api/deploy.sh
