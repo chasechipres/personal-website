@@ -51,6 +51,7 @@ export default function Home() {
                 tags={project.tags}
                 repo={project.repo}
                 demo={project.demo}
+                demoLabel={project.demoLabel}
                 image={project.image}
               />
             ) : (
