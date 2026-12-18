@@ -1,6 +1,6 @@
 name: CI
 
-# Required check for pull requests into main. No secrets, no deploy.
+# Required check for pull requests into main (site lint and build, API tests). No secrets, no deploy.
 on:
   pull_request:
     branches: [main]
@@ -28,5 +28,14 @@ jobs:
         run: mise exec -C web -- pnpm lint
       - name: Build
         run: mise exec -C web -- pnpm build
+      - name: API format, vet, test
+        working-directory: api
+        run: |
+          test -z "$(mise exec -- gofmt -l .)" || { mise exec -- gofmt -l .; echo "Run gofmt -w on the files above."; exit 1; }
+          mise exec -- go vet ./...
+          mise exec -- go test -race ./...
+      - name: API build for the VM (linux/arm64)
+        working-directory: api
+        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o /dev/null ./cmd/api
       - name: Check shell scripts parse
         run: bash -n deploy/deploy.sh && bash -n deploy/server/cloudflare-only.sh && bash -n .claude/hooks/docs-check.sh && sh -n .githooks/commit-msg && sh -n .githooks/no-attribution
