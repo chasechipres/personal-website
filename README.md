@@ -84,8 +84,11 @@ What's running today.
 - **Least-privilege deploys.** CI deploys as a dedicated `deploy` user that can only write the
   website folder (no sudo, no port forwarding), using its own key stored as a GitHub secret. The
   server's host key is pinned, so CI won't talk to an impostor.
-- **Hardened access.** SSH is key-only (no passwords); only ports 22, 80 and 443 are open;
-  security updates install automatically.
+- **Hardened access.** SSH is key-only (no passwords); only ports 22, 80 and 443 are open,
+  and 80 and 443 only accept Cloudflare; the unused default `opc` login is locked; security
+  updates install automatically and a full upgrade runs monthly.
+- **Encrypted nightly backups.** The database, nginx, firewall and certificates are encrypted on
+  the server and copied to a second VM every night, keeping 7 nights, at no extra cost.
 - **No leaked metadata.** Photos are re-encoded with EXIF data (including GPS location) removed.
 
 ## Architecture
@@ -286,8 +289,8 @@ built; the page is [#9](https://github.com/chasechipres/personal-website/issues/
 - [x] **v1:** Next.js site with intro, profile links, project cards, light/dark toggle
 - [x] Deploy script: atomic releases with one-command rollback
 - [x] Deploy on merge to `main` with GitHub Actions ([#1](https://github.com/chasechipres/personal-website/issues/1))
-- [ ] Only accept web traffic from Cloudflare ([#2](https://github.com/chasechipres/personal-website/issues/2))
-- [ ] Server hygiene: backups, unused user, update cadence ([#3](https://github.com/chasechipres/personal-website/issues/3))
+- [x] Only accept web traffic from Cloudflare ([#2](https://github.com/chasechipres/personal-website/issues/2))
+- [x] Server hygiene: backups, unused user, update cadence ([#3](https://github.com/chasechipres/personal-website/issues/3))
 - [ ] Pre-launch quality pass: custom 404, social preview, keyboard and zoom checks ([#4](https://github.com/chasechipres/personal-website/issues/4))
 - [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
 - [x] Run the API on the VM with Docker Compose ([#6](https://github.com/chasechipres/personal-website/issues/6))
@@ -457,3 +460,20 @@ The nginx config also has a catch-all default server, so a request that doesn't 
 chasechipres.com (for example a scan of the bare IP) is refused even if the firewall is off.
 Let's Encrypt already reaches the server through Cloudflare, since the domain resolves to
 Cloudflare, so renewals keep working; check with `sudo certbot renew --dry-run`.
+
+**Server hygiene** ([#3](https://github.com/chasechipres/personal-website/issues/3)). These live on
+the VMs, not in this repo, and use only free resources.
+- **Nightly backups.** A systemd timer (`chasechipres-backup.timer`, 03:30 UTC) dumps Postgres
+  and archives `/etc/nginx`, the firewall script, units and saved rules, `/etc/letsencrypt` and the
+  API's `/opt/chasechipres/.env`.
+  The archive is encrypted with [age](https://age-encryption.org) to a public key, then pushed
+  over the private network to a second VM, whose receiving key can only run the receive script.
+  The newest 7 are kept. The decryption key never sits on the web server; keep a copy of it
+  somewhere safe. A restore into a throwaway Postgres container matched the live row counts.
+- **Unused login locked.** The image's default `opc` user was never used, so it's locked
+  (`usermod -L -e 1 -s /usr/sbin/nologin opc`), not deleted. Undo with
+  `sudo usermod -U -e '' -s /bin/sh opc`.
+- **Monthly updates.** `monthly-update.timer` runs `apt-get full-upgrade` on the first Sunday of
+  each month at 11:00 UTC, keeping edited config files, and reboots only if a package asks for it.
+  Docker, nginx, the firewall and the compose stack are all set to start again after a reboot.
+  Undo with `sudo systemctl disable --now monthly-update.timer`.
