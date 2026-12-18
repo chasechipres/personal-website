@@ -3,13 +3,13 @@ package main
 import (
 	"context"
 	"io"
-	"log/slog"
 	"net"
 	"net/http"
 	"testing"
 	"time"
 
 	"github.com/chasechipres/personal-website/api/internal/config"
+	"github.com/chasechipres/personal-website/api/internal/server"
 )
 
 func TestHealthcheck(t *testing.T) {
@@ -20,7 +20,7 @@ func TestHealthcheck(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() {
-		done <- run(ctx, config.Config{ShutdownTimeout: time.Second}, slog.New(slog.DiscardHandler), ln)
+		done <- run(ctx, config.Config{ShutdownTimeout: time.Second}, server.Options{}, ln)
 	}()
 	_, port, _ := net.SplitHostPort(ln.Addr().String())
 
@@ -47,7 +47,7 @@ func TestRunGracefulShutdown(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cfg := config.Config{ShutdownTimeout: 5 * time.Second}
 	done := make(chan error, 1)
-	go func() { done <- run(ctx, cfg, slog.New(slog.DiscardHandler), ln) }()
+	go func() { done <- run(ctx, cfg, server.Options{}, ln) }()
 
 	url := "http://" + ln.Addr().String() + "/api/health"
 	resp, err := http.Get(url)

@@ -5,12 +5,13 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 	"regexp"
 	"runtime/debug"
 	"time"
+
+	"github.com/chasechipres/personal-website/api/internal/httpx"
 )
 
 // Check reports whether a dependency (a database, a cache) is usable. A nil error means ready.
@@ -20,8 +21,10 @@ type Check func(ctx context.Context) error
 type Options struct {
 	Logger  *slog.Logger
 	Version string
-	// Checks run on GET /api/ready, by name. Empty until Postgres and Redis are added.
+	// Checks run on GET /api/ready, by name (Postgres, and Redis once it's used).
 	Checks map[string]Check
+	// IngestTrades serves POST /api/ingest/trades. Nil until a database is configured.
+	IngestTrades http.Handler
 }
 
 // New returns the API's root handler with every route and middleware attached.
@@ -32,7 +35,7 @@ func New(opts Options) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": opts.Version})
+		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": opts.Version})
 	})
 
 	mux.HandleFunc("GET /api/ready", func(w http.ResponseWriter, r *http.Request) {
@@ -52,19 +55,16 @@ func New(opts Options) http.Handler {
 		if status != http.StatusOK {
 			state = "not ready"
 		}
-		writeJSON(w, status, map[string]any{"status": state, "checks": results})
+		httpx.WriteJSON(w, status, map[string]any{"status": state, "checks": results})
 	})
+
+	if opts.IngestTrades != nil {
+		mux.Handle("POST /api/ingest/trades", opts.IngestTrades)
+	}
 
 	// Unknown paths and wrong methods get the standard library's plain-text 404 and 405,
 	// which keep the right status and Allow header.
 	return withRequestID(withLogging(opts.Logger, withRecover(opts.Logger, mux)))
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
 }
 
 type ctxKey struct{}
@@ -151,7 +151,7 @@ func withRecover(log *slog.Logger, next http.Handler) http.Handler {
 					panic(v)
 				}
 				log.ErrorContext(r.Context(), "panic", "value", v, "stack", string(debug.Stack()), "request_id", RequestID(r.Context()))
-				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+				httpx.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
 			}
 		}()
 		next.ServeHTTP(w, r)
