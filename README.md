@@ -4,7 +4,7 @@ Source for [chasechipres.com](https://chasechipres.com): a personal site, a home
 and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-driven trading agent.
 
 > **Status:** v1 is live. The static site and deploy pipeline are done. The backend (Go API,
-> Postgres, Redis live feed) is built in the repo but not deployed yet; the dashboard is next. Built in the open: see the [roadmap](#roadmap) and
+> Postgres, Redis live feed) is live on the VM; the dashboard is next. Built in the open: see the [roadmap](#roadmap) and
 > [issues](https://github.com/chasechipres/personal-website/issues).
 
 ## Stack
@@ -15,10 +15,10 @@ and a live dashboard for [fine-print](#fine-print-live-dashboard), my news-drive
 | Serving | nginx | Live |
 | Edge | Cloudflare (DNS, CDN, TLS) | Live |
 | Hosting | Oracle Cloud, Ubuntu 24.04 on ARM (VM.Standard.A1.Flex, 1 OCPU / 6 GB) | Live |
-| API | Go (standard library, `log/slog`) | In repo, not deployed |
-| Database | Postgres 18 (pgx driver) | Schema and ingestion in repo, not deployed |
-| Cache and live fan-out | Redis 8 (go-redis), Server-Sent Events | Summary cache and live feed in repo, not deployed |
-| Containers | Docker Compose, distroless API image | In repo, not deployed |
+| API | Go (standard library, `log/slog`) | Live |
+| Database | Postgres 18 (pgx driver) | Live |
+| Cache and live fan-out | Redis 8 (go-redis), Server-Sent Events | Live |
+| Containers | Docker Compose, distroless API image | Live |
 | CI/CD | GitHub Actions | Live |
 
 ## Capabilities
@@ -90,8 +90,8 @@ What's running today.
 
 ## Architecture
 
-The target design. Today the visitor → Cloudflare → nginx → static site path is live; the API,
-database and live feed are on the [roadmap](#roadmap).
+Everything below is live; fine-print doesn't send trades yet, and the dashboard page is
+[#9](https://github.com/chasechipres/personal-website/issues/9).
 
 ```
 visitors (HTTPS, SSE)        fine-print (separate host)
@@ -118,8 +118,7 @@ nginx, the static site, the Go API, Postgres and Redis all run on one VM.
 
 ## API
 
-The Go service in [`api/`](api/). It isn't deployed yet: running it on the VM is
-[#6](https://github.com/chasechipres/personal-website/issues/6).
+The Go service in [`api/`](api/), live at `https://chasechipres.com/api/`.
 
 | Route | Does |
 |---|---|
@@ -291,7 +290,7 @@ built; the page is [#9](https://github.com/chasechipres/personal-website/issues/
 - [ ] Server hygiene: backups, unused user, update cadence ([#3](https://github.com/chasechipres/personal-website/issues/3))
 - [ ] Pre-launch quality pass: custom 404, social preview, keyboard and zoom checks ([#4](https://github.com/chasechipres/personal-website/issues/4))
 - [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
-- [ ] Run the API on the VM with Docker Compose (repo side done; server steps in [API deploy](#api-deploy)) ([#6](https://github.com/chasechipres/personal-website/issues/6))
+- [x] Run the API on the VM with Docker Compose ([#6](https://github.com/chasechipres/personal-website/issues/6))
 - [x] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
 - [x] Redis caching and SSE live feed ([#8](https://github.com/chasechipres/personal-website/issues/8))
 - [ ] Live fine-print dashboard ([#9](https://github.com/chasechipres/personal-website/issues/9))
@@ -374,8 +373,7 @@ deploy/deploy.sh --rollback  # switch back to the previous release
 
 ## API deploy
 
-**Not set up on the VM yet.** The one-time steps below change the live server, so they wait for a
-go-ahead. After that, deploys are one click.
+**Set up on the VM** (Dec 18, 2026). The one-time steps below are kept for rebuilding the server.
 
 **One-time server setup** (over SSH as an admin user):
 
