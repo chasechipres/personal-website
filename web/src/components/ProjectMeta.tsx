@@ -8,7 +8,7 @@ type Props = {
   demoLabel?: string;
 };
 
-// Tech tags and the Live demo (or Visit site) and GitHub links under a card's description.
+// Tech tags and the Live demo and GitHub links under a card's description.
 // The links sit above a card's whole-card link, so each one is its own target.
 export default function ProjectMeta({ title, tags, repo, demo, demoLabel = "Live demo" }: Props) {
   return (

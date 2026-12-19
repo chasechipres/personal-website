@@ -67,8 +67,8 @@ What's running today.
   (coding interview practice with a hint coach) and [Runway](https://chasechipres.github.io/runway/)
   (a private money overview that runs on your own computer; the demo uses made-up data) open their
   live demos; [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV
-  playlists into Spotify) is the real tool, so its button says "Visit site"; fine-print is a "coming soon" preview
-  that links to its public code until its dashboard ships. Projects are listed in
+  playlists into Spotify) is the real tool, and every hosted project's button says "Live demo"; fine-print is a
+  "coming soon" preview, with its badge above the title, that links to its public code until its dashboard ships. Projects are listed in
   `web/src/content/projects.ts`, and screenshots load lazily as compressed 800×500 JPEGs.
 - **Light and dark themes.** Follows the system setting by default; a toggle saves the choice.
   An inline script applies it before first paint, so there's no flash of the wrong theme.
