@@ -7,8 +7,8 @@ export type Project = {
   tags: string[];
   repo: string;
   demo?: string;
-  // Button text for `demo`; defaults to "Live demo" (DESIGN.md).
-  demoLabel?: string;
+  // Public Claude page version of the project, opened by the card's "Try it" button.
+  claude?: string;
   image?: { src: string; width: number; height: number; alt: string };
   preview?: { badge: string; label: string };
 };
@@ -21,6 +21,7 @@ export const projects: Project[] = [
     tags: ["TypeScript", "Next.js", "Pyodide", "Claude Code"],
     repo: "https://github.com/chasechipres/whiteboard",
     demo: "https://chasechipres.github.io/whiteboard/",
+    claude: "https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv",
     image: {
       src: "/projects/whiteboard.jpg",
       width: 800,
