@@ -17,7 +17,6 @@ export default function PreviewCard({ title, description, tags, repo, badge, pre
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        <span className={styles.badge}>{badge}</span>
         <svg className={styles.wireframe} viewBox="0 0 320 200" role="img" aria-label={previewLabel}>
           <rect x="16" y="16" width="88" height="36" rx="6" />
           <rect x="116" y="16" width="88" height="36" rx="6" />
@@ -32,6 +31,7 @@ export default function PreviewCard({ title, description, tags, repo, badge, pre
         </svg>
       </div>
       <div className={styles.body}>
+        <p className={styles.badge}>{badge}</p>
         <h3 className={styles.title}>{title}</h3>
         <p className={styles.description}>{description}</p>
         <ProjectMeta title={title} tags={tags} repo={repo} />

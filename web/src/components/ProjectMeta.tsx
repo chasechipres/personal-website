@@ -5,12 +5,12 @@ type Props = {
   tags: string[];
   repo: string;
   demo?: string;
-  demoLabel?: string;
+  claude?: string;
 };
 
-// Tech tags and the Live demo (or Visit site) and GitHub links under a card's description.
+// Tech tags and the Demo, Try it and GitHub links under a card's description.
 // The links sit above a card's whole-card link, so each one is its own target.
-export default function ProjectMeta({ title, tags, repo, demo, demoLabel = "Live demo" }: Props) {
+export default function ProjectMeta({ title, tags, repo, demo, claude }: Props) {
   return (
     <>
       <ul className={styles.tags} aria-label={`${title} is built with`}>
@@ -28,9 +28,22 @@ export default function ProjectMeta({ title, tags, repo, demo, demoLabel = "Live
               href={demo}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${title}: ${demoLabel}`}
+              aria-label={`${title}: Demo`}
             >
-              {demoLabel}
+              Demo
+            </a>
+          </li>
+        )}
+        {claude && (
+          <li>
+            <a
+              className={styles.pill}
+              href={claude}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${title}: Try it with Claude`}
+            >
+              Try it
             </a>
           </li>
         )}
