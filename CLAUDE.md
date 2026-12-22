@@ -3,11 +3,13 @@
 Personal website for https://chasechipres.com. See README.md for hosting and deploy.
 
 ## Shipping
-`main` is protected and every merge to it deploys to production
-(`.github/workflows/deploy.yml`). Work goes through pull requests:
+`main` is protected. Merges that touch the site deploy it to production
+(`.github/workflows/deploy.yml`, filtered by path); the API deploys separately, by hand
+(`.github/workflows/api-deploy.yml`). Work goes through pull requests:
 1. Branch from an up-to-date `main` (`feat/…`, `fix/…`, `chore/…`, `docs/…`).
 2. Commit, push the branch, open a PR with `gh pr create`. Reference issues with "Closes #N".
-3. The `check` job (`.github/workflows/ci.yml`: lint, build) must pass.
+3. The `check` job (`.github/workflows/ci.yml`: site lint and build; API format, vet and
+   tests) must pass.
 4. Squash-merge only, and only with the user's go-ahead; merging ships it.
 No Claude attribution anywhere: no Co-Authored-By lines, session links or "Generated with Claude
 Code" footers in commit messages, PR titles or PR descriptions. `.githooks/commit-msg` and the
@@ -15,7 +17,7 @@ Code" footers in commit messages, PR titles or PR descriptions. `.githooks/commi
 The `main` ruleset has no bypass, not even for admins. For an emergency the user temporarily
 disables the "Protect main" ruleset in repo settings; never do that yourself.
 `deploy/deploy.sh --rollback` (or the Deploy workflow's "rollback" option) restores the previous
-release.
+site release; the Deploy API workflow's "rollback" option restores the previous API image.
 
 ## Keep docs current
 When a change adds, removes or changes what the site can do, update the docs in the same change:
