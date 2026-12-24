@@ -64,7 +64,7 @@ jobs:
           sed 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci/' deploy/.env.example > deploy/.env
           docker compose -f deploy/docker-compose.yml config -q
       - name: Check shell scripts parse
-        run: bash -n deploy/deploy.sh && bash -n deploy/api/deploy.sh && bash -n deploy/api/update.sh && bash -n deploy/server/cloudflare-only.sh && bash -n .claude/hooks/docs-check.sh && sh -n .githooks/commit-msg && sh -n .githooks/no-attribution
+        run: bash -n deploy/deploy.sh && bash -n deploy/api/deploy.sh && bash -n deploy/api/update.sh && bash -n deploy/server/cloudflare-only.sh && bash -n .claude/hooks/docs-check.sh && for f in .githooks/*; do sh -n "$f" || exit 1; done
 
   # Builds the API's container image for the VM's CPU (linux/arm64). Nothing is pushed.
   api-image:

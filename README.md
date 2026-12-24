@@ -34,8 +34,9 @@ What's running today.
 - **No Claude attribution.** A `commit-msg` hook refuses commit messages with Claude
   Co-Authored-By lines, the `noreply@anthropic.com` address, session links or "Generated with Claude
   Code" footers, and the `no-attribution` check runs the same rule on every PR's commits, title and
-  description (the title and description become the squash commit on `main`). `.claude/settings.json`
-  turns Claude Code's own attribution off.
+  description (the title and description become the squash commit on `main`). A `pre-push` hook checks
+  commits before they leave the computer. The footer Claude's cloud sessions add to a PR description by
+  themselves is removed by the check. `.claude/settings.json` turns Claude Code's own attribution off.
 - **Continuous deployment.** Every merge to `main` that touches the site is linted, built and
   deployed by GitHub Actions. Deploys are serialized, so two merges can't race each other.
 - **Atomic releases.** Every deploy uploads to its own `releases/<timestamp>/` folder, then a
@@ -338,7 +339,7 @@ mise exec -- go test -short ./...             # skips the 1,000-stream load test
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o bin/api ./cmd/api  # for the VM
 ```
 
-`pnpm install` sets `core.hooksPath` to `.githooks/`, whose `commit-msg` hook refuses Claude
+`pnpm install` sets `core.hooksPath` to `.githooks/`, whose `commit-msg` and `pre-push` hooks refuse Claude
 attribution. To turn it on by hand: `git config core.hooksPath .githooks`.
 
 [CLAUDE.md](CLAUDE.md) has the rules for Claude Code in this repo, including how it should test, report
