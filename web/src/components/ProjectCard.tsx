@@ -8,15 +8,15 @@ type Props = {
   tags: string[];
   repo: string;
   demo?: string;
-  claude?: string;
+  tryIt?: string;
   image: { src: string; width: number; height: number; alt: string };
 };
 
-// A project card (DESIGN.md): the whole card opens the live demo (or the repo when
-// there is no hosted demo), image on top, title, one muted line, tech tags, then
-// Demo, Try it (with a Claude page) and GitHub links. The title's link stretches over the card; the pills
-// sit above it as their own targets.
-export default function ProjectCard({ title, description, tags, repo, demo, claude, image }: Props) {
+// A project card (DESIGN.md): the whole card opens the live demo (or the Try it
+// link, or the repo, when there is no demo), image on top, title, one muted line, tech
+// tags, then Demo, Try it and GitHub links. The title's link stretches over the card;
+// the pills sit above it as their own targets.
+export default function ProjectCard({ title, description, tags, repo, demo, tryIt, image }: Props) {
   return (
     <article className={styles.card}>
       <div className={styles.media}>
@@ -31,12 +31,12 @@ export default function ProjectCard({ title, description, tags, repo, demo, clau
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>
-          <a className={styles.cardLink} href={demo ?? repo} target="_blank" rel="noopener noreferrer">
+          <a className={styles.cardLink} href={demo ?? tryIt ?? repo} target="_blank" rel="noopener noreferrer">
             {title}
           </a>
         </h3>
         <p className={styles.description}>{description}</p>
-        <ProjectMeta title={title} tags={tags} repo={repo} demo={demo} claude={claude} />
+        <ProjectMeta title={title} tags={tags} repo={repo} demo={demo} tryIt={tryIt} />
       </div>
     </article>
   );

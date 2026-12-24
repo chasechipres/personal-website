@@ -51,7 +51,7 @@ export default function Home() {
                 tags={project.tags}
                 repo={project.repo}
                 demo={project.demo}
-                claude={project.claude}
+                tryIt={project.tryIt}
                 image={project.image}
               />
             ) : (

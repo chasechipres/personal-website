@@ -63,11 +63,12 @@ What's running today.
 
 **Frontend**
 - **Project cards.** Each card has a screenshot or preview, a one-line pitch, tech tags, and
-  short link buttons: "Demo", "Try it" and "GitHub". [Whiteboard](https://chasechipres.github.io/whiteboard/)
-  (coding interview practice with a hint coach) opens its live demo; [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV
-  playlists into Spotify) is the real tool, and every hosted project's button says "Demo". Whiteboard also has a
-  "Try it" button that opens [Whiteboard live coach](https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv), a public
-  Claude page version you run with your own Claude account. fine-print is a
+  short link buttons: "Demo" (a sample version), "Try it" (the one you can really use) and "GitHub".
+  [Whiteboard](https://chasechipres.github.io/whiteboard/) (coding interview practice with a hint coach) has a live
+  demo, and its "Try it" opens [Whiteboard live coach](https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv), a public
+  Claude page version you run with your own Claude account. [playlist-porter](https://chasechipres.github.io/playlist-porter/)
+  (import CSV playlists into Spotify) is the real tool, so its button is "Try it".
+  fine-print is a
   "coming soon" preview, with its badge above the title, that links to its public code until its dashboard ships. Projects are listed in
   `web/src/content/projects.ts`, and screenshots load lazily as compressed 800×500 JPEGs.
 - **Light and dark themes.** Follows the system setting by default; a toggle saves the choice.
