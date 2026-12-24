@@ -13,7 +13,10 @@ Personal website for https://chasechipres.com. See README.md for hosting and dep
 4. Squash-merge only, and only with the user's go-ahead; merging ships it.
 No Claude attribution anywhere: no Co-Authored-By lines, session links or "Generated with Claude
 Code" footers in commit messages, PR titles or PR descriptions. `.githooks/commit-msg` and the
-`no-attribution` workflow enforce it.
+`no-attribution` workflow enforce it. In a fresh clone, turn the hooks on first with `git config core.hooksPath
+.githooks`. In a cloud session, also set this clone's `user.name` and `user.email` to the ones in `git log`: they start
+as Claude's, and the hooks refuse that. Cloud sessions also add an attribution footer to every PR description they
+write, and can't take it out. The `no-attribution` workflow removes it by itself, so don't fight it or ask anyone to.
 The `main` ruleset has no bypass, not even for admins. For an emergency the user temporarily
 disables the "Protect main" ruleset in repo settings; never do that yourself.
 `deploy/deploy.sh --rollback` (or the Deploy workflow's "rollback" option) restores the previous
