@@ -1,14 +1,17 @@
 // Home page project cards. A project with an `image` gets a screenshot card that opens
-// its demo, or its repo when there's no hosted demo; one without gets a "coming soon"
-// preview card. Only list public repos, and only add a demo link where a real one is live.
+// its demo, or its "Try it" link, or its repo when it has neither; one without gets a
+// "coming soon" preview card. Only list public repos, and only add links to pages that are
+// live and that anyone can open.
 export type Project = {
   title: string;
   description: string;
   tags: string[];
   repo: string;
+  // A sample version to look at, opened by the card's "Demo" button.
   demo?: string;
-  // Public Claude page version of the project, opened by the card's "Try it" button.
-  claude?: string;
+  // The version people can really use, opened by the card's "Try it" button: the tool
+  // itself, or a public Claude page.
+  tryIt?: string;
   image?: { src: string; width: number; height: number; alt: string };
   preview?: { badge: string; label: string };
 };
@@ -21,7 +24,7 @@ export const projects: Project[] = [
     tags: ["TypeScript", "Next.js", "Pyodide", "Claude Code"],
     repo: "https://github.com/chasechipres/whiteboard",
     demo: "https://chasechipres.github.io/whiteboard/",
-    claude: "https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv",
+    tryIt: "https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv",
     image: {
       src: "/projects/whiteboard.jpg",
       width: 800,
@@ -35,12 +38,27 @@ export const projects: Project[] = [
       "Import CSV playlists into Spotify, ordered like a DJ set if you like. No track limits, and your files never leave your browser.",
     tags: ["JavaScript", "Spotify Web API", "OAuth PKCE"],
     repo: "https://github.com/chasechipres/playlist-porter",
-    demo: "https://chasechipres.github.io/playlist-porter/",
+    tryIt: "https://chasechipres.github.io/playlist-porter/",
     image: {
       src: "/projects/playlist-porter.jpg",
       width: 800,
       height: 500,
       alt: "The playlist-porter page: a short intro and an example playlist's energy curve, each track a dot coloured by its key",
+    },
+  },
+  {
+    title: "canyon-sim",
+    description:
+      "A Utah canyon in 3D, built from real map data, where you can start a wildfire and see what protects homes. For learning, not forecasting.",
+    tags: ["TypeScript", "three.js", "Python"],
+    repo: "https://github.com/chasechipres/canyon-sim",
+    demo: "https://chasechipres.github.io/canyon-sim/",
+    tryIt: "https://claude.ai/artifact/BXvQHuNAP8t4Wb42n6qrma",
+    image: {
+      src: "/projects/canyon-sim.jpg",
+      width: 800,
+      height: 500,
+      alt: "Tollgate Canyon from above an hour into a simulated wildfire: burned ground and smoke on the hillside, with acres burned and homes lost counted at the left",
     },
   },
   {
