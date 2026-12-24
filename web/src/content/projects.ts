@@ -35,7 +35,7 @@ export const projects: Project[] = [
   {
     title: "playlist-porter",
     description:
-      "Import CSV playlists into Spotify, ordered like a DJ set if you like. No track limits, and your files never leave your browser.",
+      "Import CSV playlists into Spotify, ordered like a DJ set if you like. No track limits.",
     tags: ["JavaScript", "Spotify Web API", "OAuth PKCE"],
     repo: "https://github.com/chasechipres/playlist-porter",
     tryIt: "https://chasechipres.github.io/playlist-porter/",
