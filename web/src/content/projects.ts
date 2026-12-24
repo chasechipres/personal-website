@@ -30,20 +30,6 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "Runway",
-    description:
-      "A private money overview that runs on your own computer: bank accounts through Plaid, budgets with this month's pace, and insights from Claude.",
-    tags: ["TypeScript", "Next.js", "Plaid", "SQLite", "Claude Code"],
-    repo: "https://github.com/chasechipres/runway",
-    demo: "https://chasechipres.github.io/runway/",
-    image: {
-      src: "/projects/runway.jpg",
-      width: 800,
-      height: 500,
-      alt: "Runway's overview in demo mode with made-up data: four summary cards and a year of cash flow bars",
-    },
-  },
-  {
     title: "playlist-porter",
     description:
       "Import CSV playlists into Spotify, ordered like a DJ set if you like. No track limits, and your files never leave your browser.",
