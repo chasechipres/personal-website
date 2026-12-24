@@ -64,9 +64,7 @@ What's running today.
 **Frontend**
 - **Project cards.** Each card has a screenshot or preview, a one-line pitch, tech tags, and
   short link buttons: "Demo", "Try it" and "GitHub". [Whiteboard](https://chasechipres.github.io/whiteboard/)
-  (coding interview practice with a hint coach) and [Runway](https://chasechipres.github.io/runway/)
-  (a private money overview that runs on your own computer; the demo uses made-up data) open their
-  live demos; [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV
+  (coding interview practice with a hint coach) opens its live demo; [playlist-porter](https://chasechipres.github.io/playlist-porter/) (import CSV
   playlists into Spotify) is the real tool, and every hosted project's button says "Demo". Whiteboard also has a
   "Try it" button that opens [Whiteboard live coach](https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv), a public
   Claude page version you run with your own Claude account. fine-print is a
