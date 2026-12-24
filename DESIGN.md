@@ -44,11 +44,11 @@ Numbers in the dashboard: `font-variant-numeric: tabular-nums`.
   Secondary: transparent, 1px `--accent` border and text; on hover, fills like primary. Min tap height 44px.
 - **Cards:** `--surface`, radius 12px (images inside 8px), 1px `--border`,
   shadow `0 1px 2px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.05)` ~ (none in dark mode).
-  Whole card is the link (the title's link stretches over the card; it opens the demo, or the repo when
-  there's no hosted demo); image on top, title 21px/600,
+  Whole card is the link (the title's link stretches over the card; it opens the demo, or the "Try it"
+  link, or the repo when it has neither); image on top, title 21px/600,
   one muted line below, then tech tags (pill outlines in `--border`, Caption size, `--muted` text) and
-  secondary pill buttons with short labels, in this order: "Demo" (only with a hosted demo or live site; it stays
-  first), "Try it" (only when the project has a public Claude page version) and "GitHub", pinned to the card's bottom. The buttons sit
+  secondary pill buttons with short labels, in this order: "Demo" (only with a hosted sample version; it stays
+  first), "Try it" (only with a version people can really use: the live tool itself, or a public Claude page) and "GitHub", pinned to the card's bottom. The buttons sit
   above the card link, so each is its own target. Only link a demo that is live, and only public repos.
   Hover: border turns `--accent`. Press: `scale(0.98)`. Project screenshots are 16:10, cropped from the
   top, saved as 800×500 JPEGs with metadata stripped, and lazy loaded.
