@@ -340,6 +340,9 @@ GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o bin/api
 `pnpm install` sets `core.hooksPath` to `.githooks/`, whose `commit-msg` hook refuses Claude
 attribution. To turn it on by hand: `git config core.hooksPath .githooks`.
 
+[CLAUDE.md](CLAUDE.md) has the rules for Claude Code in this repo, including how it should test, report
+progress and treat other agents.
+
 Claude Code commands (in `.claude/skills/`):
 
 | Command | Does |
