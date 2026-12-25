@@ -18,7 +18,7 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    title: "Whiteboard",
+    title: "whiteboard",
     description:
       "Practice coding interviews with a coach that nudges you toward the idea, never the answer. Python runs right in your browser.",
     tags: ["TypeScript", "Next.js", "Pyodide", "Claude Code"],
