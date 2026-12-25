@@ -18,6 +18,20 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "canyon-sim",
+    description:
+      "A Utah canyon in 3D, built from real map data, where you can start a wildfire and see what protects homes. For learning, not forecasting.",
+    tags: ["TypeScript", "three.js", "Python"],
+    repo: "https://github.com/chasechipres/canyon-sim",
+    tryIt: "https://chasechipres.github.io/canyon-sim/",
+    image: {
+      src: "/projects/canyon-sim.jpg",
+      width: 800,
+      height: 500,
+      alt: "Tollgate Canyon from above an hour into a simulated wildfire: burned ground and smoke on the hillside, with acres burned and homes lost counted at the left",
+    },
+  },
+  {
     title: "whiteboard",
     description:
       "Practice coding interviews with a coach that nudges you toward the idea, never the answer. Python runs right in your browser.",
@@ -44,20 +58,6 @@ export const projects: Project[] = [
       width: 800,
       height: 500,
       alt: "The playlist-porter page: a short intro and an example playlist's energy curve, each track a dot coloured by its key",
-    },
-  },
-  {
-    title: "canyon-sim",
-    description:
-      "A Utah canyon in 3D, built from real map data, where you can start a wildfire and see what protects homes. For learning, not forecasting.",
-    tags: ["TypeScript", "three.js", "Python"],
-    repo: "https://github.com/chasechipres/canyon-sim",
-    tryIt: "https://chasechipres.github.io/canyon-sim/",
-    image: {
-      src: "/projects/canyon-sim.jpg",
-      width: 800,
-      height: 500,
-      alt: "Tollgate Canyon from above an hour into a simulated wildfire: burned ground and smoke on the hillside, with acres burned and homes lost counted at the left",
     },
   },
   {
