@@ -70,8 +70,7 @@ What's running today.
   Claude page version you run with your own Claude account. [playlist-porter](https://chasechipres.github.io/playlist-porter/)
   (import CSV playlists into Spotify) is the real tool, so its button is "Try it".
   [canyon-sim](https://chasechipres.github.io/canyon-sim/) (wildfire simulations on a 3D map of Tollgate Canyon, Utah)
-  has a live demo on a smaller map than the full app, and a "Try it" button that opens its
-  [Claude page version](https://claude.ai/artifact/BXvQHuNAP8t4Wb42n6qrma). fine-print is a
+  has one link too, a "Try it" button that opens the live site. fine-print is a
   "coming soon" preview, with its badge above the title, that links to its public code until its dashboard ships. Projects are listed in
   `web/src/content/projects.ts`, and screenshots load lazily as compressed 800×500 JPEGs.
 - **Light and dark themes.** Follows the system setting by default; a toggle saves the choice.

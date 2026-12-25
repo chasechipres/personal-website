@@ -52,8 +52,7 @@ export const projects: Project[] = [
       "A Utah canyon in 3D, built from real map data, where you can start a wildfire and see what protects homes. For learning, not forecasting.",
     tags: ["TypeScript", "three.js", "Python"],
     repo: "https://github.com/chasechipres/canyon-sim",
-    demo: "https://chasechipres.github.io/canyon-sim/",
-    tryIt: "https://claude.ai/artifact/BXvQHuNAP8t4Wb42n6qrma",
+    tryIt: "https://chasechipres.github.io/canyon-sim/",
     image: {
       src: "/projects/canyon-sim.jpg",
       width: 800,
