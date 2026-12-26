@@ -62,6 +62,22 @@ func TestMigrateTwiceIsSafe(t *testing.T) {
 	}
 }
 
+// Queries have a time limit, and Migrate, which lifts it for itself, puts it back.
+func TestStatementTimeout(t *testing.T) {
+	db, ctx := testDB(t), context.Background()
+	conns := db.pool.AcquireAllIdle(ctx) // includes the one Migrate just used
+	if len(conns) == 0 {
+		t.Fatal("no idle connection to check")
+	}
+	for _, c := range conns {
+		var got string
+		if err := c.QueryRow(ctx, "SHOW statement_timeout").Scan(&got); err != nil || got != "5s" {
+			t.Errorf("statement_timeout %q, err %v, want 5s", got, err)
+		}
+		c.Release()
+	}
+}
+
 func TestInsertOnce(t *testing.T) {
 	db, ctx, tr := testDB(t), context.Background(), trade()
 

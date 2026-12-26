@@ -24,8 +24,9 @@ type Redis struct {
 	c *redis.Client
 }
 
-// Open connects to url (redis://host:port/db) and checks the connection.
-func Open(ctx context.Context, url string) (*Redis, error) {
+// Open sets up a client for url (redis://host:port/db). It doesn't wait for Redis: the client connects
+// when it's first used and reconnects by itself, so the API can start while Redis is down.
+func Open(url string) (*Redis, error) {
 	opt, err := redis.ParseURL(url)
 	if err != nil {
 		return nil, fmt.Errorf("parse REDIS_URL: %w", err)
@@ -33,14 +34,7 @@ func Open(ctx context.Context, url string) (*Redis, error) {
 	opt.DialTimeout = 5 * time.Second
 	opt.ReadTimeout = 2 * time.Second
 	opt.WriteTimeout = 2 * time.Second
-	c := redis.NewClient(opt)
-	pctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if err := c.Ping(pctx).Err(); err != nil {
-		c.Close()
-		return nil, fmt.Errorf("connect to redis: %w", err)
-	}
-	return &Redis{c: c}, nil
+	return &Redis{c: redis.NewClient(opt)}, nil
 }
 
 // Close closes the client.

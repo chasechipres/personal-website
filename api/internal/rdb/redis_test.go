@@ -3,10 +3,14 @@ package rdb
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"log/slog"
+	"net"
 	"os"
 	"testing"
 	"time"
+
+	"github.com/redis/go-redis/v9"
 
 	"github.com/chasechipres/personal-website/api/internal/live"
 	"github.com/chasechipres/personal-website/api/internal/trades"
@@ -21,7 +25,7 @@ func open(t *testing.T) *Redis {
 	if url == "" {
 		t.Skip("TEST_REDIS_URL not set")
 	}
-	r, err := Open(context.Background(), url)
+	r, err := Open(url)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,5 +101,78 @@ func TestTradeStoredBumpsGenerationAndReachesTheHub(t *testing.T) {
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("no event reached the hub")
+	}
+}
+
+// The API may start before Redis: nothing fails for good, and once Redis is there the live feed
+// and the cache work without a restart.
+func TestStartsBeforeRedis(t *testing.T) {
+	direct := open(t) // also skips the test without TEST_REDIS_URL
+	opt, err := redis.ParseURL(os.Getenv("TEST_REDIS_URL"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Reserve an address, then free it: for now nothing answers there.
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	ln.Close()
+
+	r, err := Open("redis://" + addr + "/15")
+	if err != nil {
+		t.Fatalf("open with Redis down: %v", err)
+	}
+	defer r.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	hub := live.NewHub(10, 0, 8)
+	c, _ := hub.Subscribe("test")
+	go r.Listen(ctx, hub, slog.New(slog.DiscardHandler))
+	if err := r.Ping(ctx); err == nil {
+		t.Fatal("ping worked with Redis down")
+	}
+
+	// Redis comes up: forward the address to the real one.
+	ln, err = net.Listen("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			in, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			out, err := net.Dial("tcp", opt.Addr)
+			if err != nil {
+				in.Close()
+				return
+			}
+			go func() { _, _ = io.Copy(out, in); out.Close() }()
+			go func() { _, _ = io.Copy(in, out); in.Close() }()
+		}
+	}()
+
+	deadline := time.Now().Add(15 * time.Second)
+	for direct.c.PubSubNumSub(ctx, Channel).Val()[Channel] == 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("never subscribed after Redis came up")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if err := r.TradeStored(ctx, 9, trades.Trade{Mode: "paper"}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case e := <-c.C:
+		if e.ID != 9 {
+			t.Fatalf("event %+v", e)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no event after Redis came up")
 	}
 }

@@ -155,6 +155,7 @@ The Go service in [`api/`](api/), live at `https://chasechipres.com/api/`.
   details stay in the log, not the response. Health responses are never cached.
 - **Timeouts.** Header, read, write and idle timeouts, and a 16 KB header limit, so slow or stuck
   clients can't hold connections open.
+- **Query time limit.** Postgres stops any query after 5 seconds, except during migrations.
 - **Graceful shutdown.** On `SIGTERM` (what Docker sends) it stops accepting connections, ends open
   live streams (browsers reconnect to the new process on their own) and gives in-flight requests
   `SHUTDOWN_TIMEOUT` to finish.
@@ -250,7 +251,8 @@ fine-print ─POST─► API ─► Postgres (commit)
   `X-Cache: hit` or `miss` says which happened.
 - **No stampede.** When every open dashboard refetches right after a trade, one request queries
   Postgres and the rest wait for its result.
-- **Works without Redis.** If Redis is down the summary is computed from Postgres every time.
+- **Works without Redis.** If Redis is down, even when the API starts, the summary is computed from
+  Postgres every time, and the live feed picks up by itself once Redis is back.
 
 **Live feed** (`GET /api/live/trades`):
 
@@ -266,6 +268,9 @@ data: {"id":43,"instrument":"NVDA 2026-12-24 200C","symbol":"NVDA","asset":"opti
 
 - **One fan-out goroutine.** A single goroutine reads new trades from Redis pub/sub and hands each
   to every connected stream. Only new trades are announced, never replays of a retried request.
+- **Announcements are retried.** fine-print never resends a stored trade, so if telling Redis about one
+  fails, the API keeps it in memory (up to 1,000, in order) and tries again with growing waits. A trade
+  can be announced twice if Redis answers too late, so readers should ignore an `id` they've seen.
 - **Backpressure.** Each stream has a 32-event buffer, and handing an event over never waits. A
   client that falls that far behind (a phone in a tunnel) is disconnected instead of slowing
   everyone else; its browser reconnects after 5 seconds and refetches the summary. Each write
@@ -274,6 +279,8 @@ data: {"id":43,"instrument":"NVDA 2026-12-24 200C","symbol":"NVDA","asset":"opti
   closes connections after about 100 seconds of silence.
 - **Limits.** At most 2,000 open streams (`LIVE_MAX_CLIENTS`), and 8 from one visitor address
   (`LIVE_MAX_PER_IP`); over either, the answer is `503` or `429` with `Retry-After`.
+- **Logged on both ends.** Opening a stream (with the number open) and refusing one are logged right
+  away; the request's own log line comes when the stream ends.
 - **Outlives the server's timeouts.** Streams lift the normal 15-second read and 30-second write
   timeouts for themselves and use the per-write deadline instead.
 - **Load tested.** [`api/internal/live/live_test.go`](api/internal/live/live_test.go) opens 1,000
