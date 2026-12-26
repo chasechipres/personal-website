@@ -1,10 +1,16 @@
 name: Deploy API
 
 # Builds the Go API image for the VM (linux/arm64), uploads it and switches to it with
-# deploy/api/deploy.sh. Manual only for now: run it from Actions → Deploy API once the one-time
-# server setup in the README (API deploy) is done. Switching it to run on every merge that touches
-# api/ is a one-line change for later.
+# deploy/api/deploy.sh. Runs on every merge that changes the API, and by hand from Actions → Deploy API.
+# The compose file, update.sh and the server's .env are not shipped: see README → API deploy.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      # Not part of the running API, so not worth a restart.
+      - "!api/**/*_test.go"
+      - "!api/.env.example"
   workflow_dispatch:
     inputs:
       action:
@@ -13,6 +19,7 @@ on:
         options: [deploy, rollback]
         default: deploy
 
+# One deploy at a time; a newer merge waits, and replaces one that's still waiting (it includes it).
 concurrency:
   group: deploy-api
   cancel-in-progress: false
@@ -21,7 +28,15 @@ permissions:
   contents: read
 
 jobs:
+  # The pull request's checks again, on main itself: a PR can merge without being up to date with main.
+  test:
+    if: inputs.action != 'rollback'
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: test
+    # A rollback skips the tests, and without this a skipped job would skip the rollback too.
+    if: ${{ !cancelled() && (needs.test.result == 'success' || inputs.action == 'rollback') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -45,12 +60,12 @@ jobs:
             "$DEPLOY_HOST" "$DEPLOY_HOST_IP" > ~/.ssh/config
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-        if: inputs.action == 'deploy'
+        if: inputs.action != 'rollback'
 
       - name: Roll back
         if: inputs.action == 'rollback'
         run: deploy/api/deploy.sh --rollback
 
       - name: Build, ship, verify
-        if: inputs.action == 'deploy'
+        if: inputs.action != 'rollback'
         run: deploy/api/deploy.sh
