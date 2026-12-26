@@ -1,0 +1,19 @@
+# One pull request a month for each of these, with everything in it. The actions are pinned to commit
+# SHAs, so this is also what keeps those current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    groups:
+      web: { patterns: ["*"], update-types: [minor, patch] }
+  - package-ecosystem: gomod
+    directory: /api
+    schedule: { interval: monthly }
+    groups:
+      api: { patterns: ["*"], update-types: [minor, patch] }

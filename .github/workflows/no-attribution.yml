@@ -27,7 +27,7 @@ jobs:
       contents: read
       pull-requests: write # to edit the description; a fork's PR never gets this, so there the footer fails the check
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
           persist-credentials: false
