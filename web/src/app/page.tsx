@@ -1,13 +1,17 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import HeroPhoto from "@/components/HeroPhoto";
 import PreviewCard from "@/components/PreviewCard";
+import ProfileLink from "@/components/ProfileLink";
 import ProjectCard from "@/components/ProjectCard";
 import { profileLinks } from "@/content/links";
 import { projects } from "@/content/projects";
 import styles from "./page.module.css";
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       <section className={styles.hero}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Chase Chipres</h1>
@@ -20,20 +24,14 @@ export default function Home() {
           <ul className={styles.links}>
             {profileLinks.map((link) => (
               <li key={link.label}>
-                <a className={styles.pill} href={link.href} {...link.external}>
-                  {link.label}
-                </a>
+                <ProfileLink className={styles.pill} link={link} />
               </li>
             ))}
           </ul>
         </div>
-        <Image
+        <HeroPhoto
           className={styles.photo}
-          src="/hero.jpg"
           alt="Rooftop selfie at sunset above the Seattle skyline"
-          width={1600}
-          height={1200}
-          priority
         />
       </section>
 

@@ -60,7 +60,10 @@ What's running today.
 - **Split cache strategy.** Content-hashed build assets are served with
   `Cache-Control: public, max-age=31536000, immutable`; HTML is `no-cache`, so deploys show up
   immediately while assets stay cached at the edge and in browsers.
-- **Lean media.** The hero photo is resized for the web (1600 px, ~260 KB).
+- **Lean media.** The hero photo comes as WebP in three widths and the browser picks one, so a phone
+  downloads about 80 KB (a 1600 px JPEG of ~260 KB is the fallback). The files have hashed names, so
+  they're cached for a year. To change the photo, replace `hero.jpg` and the three `hero-*.webp` files in
+  `web/src/images/` (640, 1100 and 1600 px wide, EXIF removed).
 
 **Frontend**
 - **Project cards.** Each card has a screenshot or preview, a one-line pitch, tech tags, and
@@ -79,8 +82,12 @@ What's running today.
 - **Design tokens.** Every color, size, radius and shadow comes from [DESIGN.md](DESIGN.md).
 - **Mobile-first.** No horizontal scrolling at 375 px, 44 px minimum tap targets, safe-area
   insets for notched phones.
-- **Accessible.** Keyboard focus rings, labeled controls, decorative graphics hidden from screen
-  readers, `prefers-reduced-motion` respected.
+- **Accessible.** Keyboard focus rings, a skip link, labeled controls, links that say when they open a
+  new tab, decorative graphics hidden from screen readers, `prefers-reduced-motion` respected.
+- **Link previews.** Shared links show a title, description and card image
+  (`web/src/app/opengraph-image.png`, 1200×630), and the home page names `https://chasechipres.com/` as its
+  canonical address.
+- **Own 404 page.** Broken links land on a page in the site's style with a way home.
 
 **Security and privacy**
 - **Origin IP kept out of the repo.** Deploys use an SSH alias, so the public source doesn't

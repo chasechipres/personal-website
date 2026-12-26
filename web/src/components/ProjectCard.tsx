@@ -1,4 +1,5 @@
 import Image from "next/image";
+import NewTabHint from "./NewTabHint";
 import ProjectMeta from "./ProjectMeta";
 import styles from "./ProjectCard.module.css";
 
@@ -33,6 +34,7 @@ export default function ProjectCard({ title, description, tags, repo, demo, tryI
         <h3 className={styles.title}>
           <a className={styles.cardLink} href={demo ?? tryIt ?? repo} target="_blank" rel="noopener noreferrer">
             {title}
+            <NewTabHint />
           </a>
         </h3>
         <p className={styles.description}>{description}</p>
