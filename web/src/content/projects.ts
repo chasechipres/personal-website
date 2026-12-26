@@ -20,7 +20,7 @@ export const projects: Project[] = [
   {
     title: "canyon-sim",
     description:
-      "Explore a real Utah canyon in 3D: drive its roads, find elk and moose, or start a wildfire or a rainstorm. For learning, not forecasting.",
+      "Explore a real Utah canyon in 3D, in the weather it's having right now or any you pick. Drive its roads and find 13 kinds of animals that live there.",
     tags: ["TypeScript", "three.js", "Python"],
     repo: "https://github.com/chasechipres/canyon-sim",
     tryIt: "https://chasechipres.github.io/canyon-sim/",
