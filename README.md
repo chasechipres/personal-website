@@ -102,7 +102,8 @@ What's running today.
   and 80 and 443 only accept Cloudflare; the unused default `opc` login is locked; security
   updates install automatically and a full upgrade runs monthly.
 - **Security headers.** nginx sends HSTS, a Content-Security-Policy that only allows the site's own scripts,
-  styles and images and forbids framing, `nosniff`, a referrer policy and a permissions policy.
+  styles and images, plus Cloudflare's Web Analytics script, and forbids framing, `nosniff`, a referrer
+  policy and a permissions policy.
   Inline scripts stay allowed because Next.js writes page data as inline scripts that change every build.
 - **Encrypted nightly backups.** The database, nginx, firewall and certificates are encrypted on
   the server and copied to a second VM every night, keeping 7 nights, at no extra cost.
