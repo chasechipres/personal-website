@@ -51,7 +51,8 @@ What's running today.
   script fetches the home page and that file through Cloudflare, and fails loudly (with the rollback
   command) if the new release isn't the one being served.
 - **Pinned actions, monthly updates.** GitHub Actions are pinned to commit SHAs, and Dependabot opens
-  one grouped pull request a month each for the actions, the site's packages and the API's modules.
+  one grouped pull request a month each for the actions, the site's packages and the API's modules. A new
+  major version of a package or module gets its own.
 - **Zero-downtime config changes.** nginx config is versioned in the repo, validated with
   `nginx -t` before every reload, and the server's old config is kept as a backup.
 - **Automatic TLS renewal.** Let's Encrypt certificates renew on a systemd timer; renewal is
@@ -319,7 +320,8 @@ built; the page is [#9](https://github.com/chasechipres/personal-website/issues/
 - [x] Deploy on merge to `main` with GitHub Actions ([#1](https://github.com/chasechipres/personal-website/issues/1))
 - [x] Only accept web traffic from Cloudflare ([#2](https://github.com/chasechipres/personal-website/issues/2))
 - [x] Server hygiene: backups, unused user, update cadence ([#3](https://github.com/chasechipres/personal-website/issues/3))
-- [ ] Pre-launch quality pass: custom 404, social preview, keyboard and zoom checks ([#4](https://github.com/chasechipres/personal-website/issues/4))
+- [x] Custom 404 page and link previews ([#4](https://github.com/chasechipres/personal-website/issues/4))
+- [ ] Rest of the quality pass: keyboard walkthrough, 200% text zoom, all links, light and dark mode on a real phone ([#4](https://github.com/chasechipres/personal-website/issues/4))
 - [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
 - [x] Run the API on the VM with Docker Compose ([#6](https://github.com/chasechipres/personal-website/issues/6))
 - [x] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
