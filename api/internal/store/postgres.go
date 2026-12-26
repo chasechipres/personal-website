@@ -36,6 +36,10 @@ func Open(ctx context.Context, url string) (*Postgres, error) {
 	// One small VM, one API process: a handful of connections is plenty.
 	cfg.MaxConns = 8
 	cfg.MaxConnIdleTime = 5 * time.Minute
+	// Every query here takes milliseconds. A stuck one gives its connection back after 5 seconds.
+	// Migrate lifts the limit for itself.
+	cfg.ConnConfig.RuntimeParams["statement_timeout"] = "5000" // ms
+	cfg.ConnConfig.ConnectTimeout = 5 * time.Second
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, err
@@ -63,6 +67,13 @@ func (p *Postgres) Migrate(ctx context.Context) error {
 		return err
 	}
 	defer conn.Release()
+
+	// Building an index on a big table, or waiting for another process's migrations, can take longer
+	// than a normal query may. RESET goes back to the limit the connection was opened with.
+	if _, err := conn.Exec(ctx, "SET statement_timeout = 0"); err != nil {
+		return err
+	}
+	defer conn.Exec(context.WithoutCancel(ctx), "RESET statement_timeout") //nolint:errcheck
 
 	const lockID = 7_301_984_211 // any fixed number unique to this app
 	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock($1)", lockID); err != nil {

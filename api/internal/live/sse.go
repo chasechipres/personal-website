@@ -26,11 +26,14 @@ func Handler(h *Hub, heartbeat time.Duration, log *slog.Logger) http.Handler {
 			if errors.Is(err, ErrTooManyFromIP) {
 				status = http.StatusTooManyRequests
 			}
+			log.WarnContext(r.Context(), "live stream refused", "err", err, "clients", h.Len(), "request_id", w.Header().Get("X-Request-ID"))
 			w.Header().Set("Retry-After", "10")
 			httpx.WriteError(w, status, err.Error())
 			return
 		}
 		defer h.Unsubscribe(c)
+		// The request log line only comes when the stream ends, which can be hours later.
+		log.InfoContext(r.Context(), "live stream opened", "clients", h.Len(), "request_id", w.Header().Get("X-Request-ID"))
 
 		rc := http.NewResponseController(w)
 		// The server's read and write timeouts are for normal requests. A stream stays open, so

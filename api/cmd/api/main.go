@@ -59,20 +59,26 @@ func main() {
 	// Redis first, so new trades can be announced as soon as ingestion starts.
 	var cache *rdb.Redis
 	if cfg.RedisURL != "" {
-		cache, err = rdb.Open(ctx, cfg.RedisURL)
+		cache, err = rdb.Open(cfg.RedisURL)
 		if err != nil {
 			log.Error("redis", "err", err)
 			os.Exit(1)
 		}
 		defer cache.Close()
 		opts.Checks["redis"] = cache.Ping
+		// Redis is optional at runtime (summaries fall back to Postgres), so it is at startup too.
+		pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		if err := cache.Ping(pctx); err != nil {
+			log.Error("redis is down, starting without it; the client keeps trying", "err", err)
+		}
+		cancel()
 
 		hub := live.NewHub(cfg.LiveMaxClients, cfg.LiveMaxPerIP, 32)
 		go cache.Listen(ctx, hub, log)
 		opts.LiveTrades = live.Handler(hub, heartbeat, log)
 		// Open streams never finish on their own: end them so shutdown doesn't wait them out.
 		onShutdown = append(onShutdown, hub.Close)
-		log.Info("redis ready", "live_max_clients", cfg.LiveMaxClients)
+		log.Info("live feed on", "live_max_clients", cfg.LiveMaxClients)
 	}
 
 	if cfg.DatabaseURL != "" {
@@ -90,7 +96,7 @@ func main() {
 		var notify trades.Notifier
 		sum := &summary.Service{Fills: db.Fills, Log: log}
 		if cache != nil {
-			notify = cache
+			notify = trades.NewAnnouncer(ctx, cache, log)
 			sum.Cache = cache
 		}
 		opts.IngestTrades = trades.Handler(db, cfg.IngestToken, log, time.Now, notify)
