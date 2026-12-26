@@ -20,7 +20,7 @@ export const projects: Project[] = [
   {
     title: "canyon-sim",
     description:
-      "A Utah canyon in 3D, built from real map data, where you can start a wildfire and see what protects homes. For learning, not forecasting.",
+      "Explore a real Utah canyon in 3D: drive its roads, find elk and moose, or start a wildfire or a rainstorm. For learning, not forecasting.",
     tags: ["TypeScript", "three.js", "Python"],
     repo: "https://github.com/chasechipres/canyon-sim",
     tryIt: "https://chasechipres.github.io/canyon-sim/",
@@ -28,7 +28,7 @@ export const projects: Project[] = [
       src: "/projects/canyon-sim.jpg",
       width: 800,
       height: 500,
-      alt: "Tollgate Canyon from above an hour into a simulated wildfire: burned ground and smoke on the hillside, with acres burned and homes lost counted at the left",
+      alt: "A green car on a dirt road up Tollgate Canyon, with trees on the left, a dry hillside on the right, and its speed and the road's name at the bottom",
     },
   },
   {
