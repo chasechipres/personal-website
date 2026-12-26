@@ -91,6 +91,9 @@ What's running today.
 - **Hardened access.** SSH is key-only (no passwords); only ports 22, 80 and 443 are open,
   and 80 and 443 only accept Cloudflare; the unused default `opc` login is locked; security
   updates install automatically and a full upgrade runs monthly.
+- **Security headers.** nginx sends HSTS, a Content-Security-Policy that only allows the site's own scripts,
+  styles and images and forbids framing, `nosniff`, a referrer policy and a permissions policy.
+  Inline scripts stay allowed because Next.js writes page data as inline scripts that change every build.
 - **Encrypted nightly backups.** The database, nginx, firewall and certificates are encrypted on
   the server and copied to a second VM every night, keeping 7 nights, at no extra cost.
 - **No leaked metadata.** Photos are re-encoded with EXIF data (including GPS location) removed.
@@ -165,14 +168,16 @@ The Go service in [`api/`](api/), live at `https://chasechipres.com/api/`.
   from the API, `no-new-privileges`, memory and process limits, and rotated logs.
 - **nginx.** `/api/` gets a 64 KB body limit, short timeouts, the visitor's real IP from
   Cloudflare, and nginx's request ID passed to the API so both logs share it. `/api/live/` is set
-  up for Server-Sent Events: no buffering and hour-long timeouts.
+  up for Server-Sent Events: no buffering and hour-long timeouts. One visitor can make 20 API requests a
+  second, with bursts of 100; past that the answer is `429`.
+- **One address.** `www.chasechipres.com` redirects to `chasechipres.com`.
 - **Safe API releases.** Images are built off the VM (the VM's 1 OCPU stays free) and uploaded as
   a file. A root-owned script on the VM, the only thing the `deploy` user may run with sudo, loads
   the image, keeps the old one as `previous`, and switches over only if the new container passes
   its health check within 60 seconds; otherwise it puts the old one back by itself. Rollback is
   one command.
-- **Redis holds nothing that matters.** It keeps no data on disk and evicts freely; Postgres is the
-  source of truth.
+- **Redis holds nothing that matters.** It keeps no data on disk and evicts only cached summaries when
+  it's full; Postgres is the source of truth.
 
 ## Trade ingestion
 
@@ -439,6 +444,24 @@ yet.
 
 **Rolling back:** the same workflow with `rollback`, or `deploy/api/deploy.sh --rollback`. On the
 VM itself: `sudo chasechipres-api-update --rollback`.
+
+**After changing the nginx config or the compose file:** nothing installs these on the VM by itself. As an
+admin user, from an up-to-date clone:
+
+```bash
+# nginx: look at the difference first, and keep any line certbot added
+diff /etc/nginx/sites-available/chasechipres deploy/nginx/chasechipres.conf
+sudo cp /etc/nginx/sites-available/chasechipres /etc/nginx/chasechipres.bak-$(date +%Y%m%d%H%M%S)
+sudo install -m 644 deploy/nginx/chasechipres.conf /etc/nginx/sites-available/chasechipres
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot renew --dry-run
+
+# compose: recreates only the services whose settings changed
+sudo diff /opt/chasechipres/docker-compose.yml deploy/docker-compose.yml
+sudo cp /opt/chasechipres/docker-compose.yml /opt/chasechipres/docker-compose.yml.bak
+sudo install -m 644 deploy/docker-compose.yml /opt/chasechipres/
+sudo docker compose --project-directory /opt/chasechipres up -d --wait
+```
 
 **Operating it** on the VM: `cd /opt/chasechipres && sudo docker compose ps` for status, and
 `sudo docker compose logs -f api` for logs.
