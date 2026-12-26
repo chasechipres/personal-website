@@ -30,7 +30,7 @@ jobs:
     env:
       DEPLOY_HOST: chasechipres-deploy
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Configure SSH
         env:
@@ -44,7 +44,7 @@ jobs:
           printf 'Host %s\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' \
             "$DEPLOY_HOST" "$DEPLOY_HOST_IP" > ~/.ssh/config
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
         if: inputs.action == 'deploy'
 
       - name: Roll back

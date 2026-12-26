@@ -46,8 +46,11 @@ What's running today.
   locally) to point `current` back at the previous release instantly, with no rebuild or re-upload.
 - **Release retention.** The 5 most recent releases are kept on the server; older ones are pruned
   on each deploy.
-- **Post-deploy verification.** The deploy script fetches the live page through Cloudflare and
-  fails loudly (with the rollback command) if the new content isn't being served.
+- **Post-deploy verification.** Every release carries a `release.txt` with its timestamp. The deploy
+  script fetches the home page and that file through Cloudflare, and fails loudly (with the rollback
+  command) if the new release isn't the one being served.
+- **Pinned actions, monthly updates.** GitHub Actions are pinned to commit SHAs, and Dependabot opens
+  one grouped pull request a month each for the actions, the site's packages and the API's modules.
 - **Zero-downtime config changes.** nginx config is versioned in the repo, validated with
   `nginx -t` before every reload, and the server's old config is kept as a backup.
 - **Automatic TLS renewal.** Let's Encrypt certificates renew on a systemd timer; renewal is

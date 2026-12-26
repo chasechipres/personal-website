@@ -27,7 +27,9 @@ fi
 echo "Building..."
 mise exec -C web -- pnpm build
 
-release="releases/$(date -u +%Y%m%d%H%M%S)"
+stamp=$(date -u +%Y%m%d%H%M%S)
+release="releases/$stamp"
+echo "$stamp" > web/out/release.txt # what the check at the end looks for
 echo "Uploading $release to $HOST..."
 tar -C web/out -czf - . | ssh "$HOST" "set -e; mkdir -p $BASE/$release && tar -xzf - -C $BASE/$release"
 
@@ -36,10 +38,16 @@ ssh "$HOST" "set -e; cd $BASE
   ln -sfn $release current.tmp && mv -Tf current.tmp current
   ls -1d releases/* | sort | head -n -$KEEP | xargs -r rm -rf"
 
+# The home page has to load, and release.txt has to name this release, so an old release still being
+# served counts as a failure. The query keeps Cloudflare from answering with an earlier copy.
 echo "Checking https://chasechipres.com ..."
-if curl -fsS https://chasechipres.com/ | grep -q "From iOS apps"; then
-  echo "Live: $release"
-else
-  echo "Deployed, but the live page didn't match. Check it, or run: deploy/deploy.sh --rollback" >&2
-  exit 1
-fi
+for _ in 1 2 3 4 5; do
+  if curl -fsS -o /dev/null https://chasechipres.com/ &&
+    [[ "$(curl -fsS "https://chasechipres.com/release.txt?$stamp")" == "$stamp" ]]; then
+    echo "Live: $release"
+    exit 0
+  fi
+  sleep 3
+done
+echo "Deployed, but the live site didn't report $release. Check it, or run: deploy/deploy.sh --rollback" >&2
+exit 1
