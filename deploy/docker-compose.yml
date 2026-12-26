@@ -62,8 +62,9 @@ services:
     image: redis:8-alpine
     restart: unless-stopped
     # A cache and live-event bus: Postgres is the source of truth, so Redis keeps nothing on disk
-    # and may evict anything.
-    command: ["redis-server", "--appendonly", "no", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    # and may evict cached summaries. Only those have an expiry; volatile-lru leaves the counters that
+    # say which summary is current alone.
+    command: ["redis-server", "--appendonly", "no", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
     networks: [backend]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
