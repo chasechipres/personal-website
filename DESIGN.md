@@ -61,6 +61,11 @@ Numbers in the dashboard: `font-variant-numeric: tabular-nums`.
   outlined like the tech tags). Wireframe is one `role="img"`
   with an `aria-label`. Tags and a "GitHub" button go under the description as on a card. No shimmer or
   animation. When the feature ships, it becomes a normal card in place.
+- **Skip link:** first thing a keyboard user tabs to; off screen until focused, then a primary pill button
+  at the top left. Moves focus to the page's `<main id="main" tabIndex={-1}>`, so every page needs one.
+- **404 page:** left-aligned like the hero: Hero-size title, one muted line, one secondary pill button home.
+- **Links that open a new tab** end their screen reader label with "(opens in new tab)"; nothing shows on screen.
+- **Link preview image:** 1200×630, light `--bg`, monogram top left, name and lead line below. No photo.
 - **Theme toggle:** icon button in the nav (44px target, sun/moon icon, `aria-label` says the mode it switches to).
   Default follows the system (`prefers-color-scheme`); a click sets `data-theme="light|dark"` on `<html>`
   and saves it to `localStorage`. An inline script in `<head>` applies the saved theme before first paint

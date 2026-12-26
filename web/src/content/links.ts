@@ -1,7 +1,7 @@
-const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;
+export type ProfileLinkItem = { label: string; href: string; newTab: boolean };
 
-export const profileLinks = [
-  { label: "GitHub", href: "https://github.com/chasechipres", external: newTab },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/chasechipres/", external: newTab },
-  { label: "Email", href: "mailto:chasechipres@gmail.com", external: {} },
+export const profileLinks: ProfileLinkItem[] = [
+  { label: "GitHub", href: "https://github.com/chasechipres", newTab: true },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/chasechipres/", newTab: true },
+  { label: "Email", href: "mailto:chasechipres@gmail.com", newTab: false },
 ];

@@ -77,6 +77,17 @@
   border-radius: 12px;
 }
 
+.notFound {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 16px;
+}
+
+.notFoundHome {
+  margin-top: 24px;
+}
+
 .sectionTitle {
   font-size: 32px;
   line-height: 36px;
@@ -92,7 +103,8 @@
 
 @media (min-width: 768px) {
   .hero,
-  .projects {
+  .projects,
+  .notFound {
     padding: 96px 24px;
   }
 

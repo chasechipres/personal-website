@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CurrentYear from "@/components/CurrentYear";
+import ProfileLink from "@/components/ProfileLink";
 import ThemeToggle from "@/components/ThemeToggle";
 import { profileLinks } from "@/content/links";
 import styles from "./layout.module.css";
 import "./globals.css";
 
+const title = "Chase Chipres";
+const description =
+  "From iOS apps to backend systems. I like finding a problem that bugs me and building my way out of it.";
+
+// Link previews use app/opengraph-image.png. The canonical address is set per page, not
+// here, so the 404 page doesn't claim to be the home page.
 export const metadata: Metadata = {
-  title: "Chase Chipres",
-  description:
-    "From iOS apps to backend systems. I like finding a problem that bugs me and building my way out of it.",
+  metadataBase: new URL("https://chasechipres.com"),
+  title,
+  description,
+  openGraph: { type: "website", siteName: title, title, description, url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 // Applies a saved theme before first paint so dark-mode visitors never see a light flash.
@@ -21,6 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <a className={styles.skip} href="#main">
+          Skip to content
+        </a>
         <header className={styles.nav}>
           <div className={styles.navInner}>
             <Link href="/" className={styles.home} aria-label="Chase Chipres, home">
@@ -37,14 +50,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ul className={styles.footerLinks}>
               {profileLinks.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} {...link.external}>
-                    {link.label}
-                  </a>
+                  <ProfileLink link={link} />
                 </li>
               ))}
             </ul>
             <p className={styles.meta}>
-              Built with Next.js, served from Oracle Cloud. © {new Date().getFullYear()} Chase Chipres
+              Built with Next.js, served from Oracle Cloud. ©{" "}
+              <CurrentYear built={new Date().getFullYear()} /> Chase Chipres
             </p>
           </div>
         </footer>

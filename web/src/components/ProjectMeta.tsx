@@ -1,3 +1,4 @@
+import { newTabHint } from "./NewTabHint";
 import styles from "./ProjectMeta.module.css";
 
 type Props = {
@@ -28,7 +29,7 @@ export default function ProjectMeta({ title, tags, repo, demo, tryIt }: Props) {
               href={demo}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${title}: Demo`}
+              aria-label={`${title}: Demo ${newTabHint}`}
             >
               Demo
             </a>
@@ -41,7 +42,7 @@ export default function ProjectMeta({ title, tags, repo, demo, tryIt }: Props) {
               href={tryIt}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${title}: Try it`}
+              aria-label={`${title}: Try it ${newTabHint}`}
             >
               Try it
             </a>
@@ -53,7 +54,7 @@ export default function ProjectMeta({ title, tags, repo, demo, tryIt }: Props) {
             href={repo}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${title} on GitHub`}
+            aria-label={`${title} on GitHub ${newTabHint}`}
           >
             GitHub
           </a>
