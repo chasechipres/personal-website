@@ -1,9 +1,11 @@
 name: CI
 
 # Required check for pull requests into main (site lint and build, API tests). No secrets, no deploy.
+# Deploy API (api-deploy.yml) runs it too, before it ships.
 on:
   pull_request:
     branches: [main]
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}

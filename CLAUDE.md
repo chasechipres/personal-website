@@ -4,7 +4,7 @@ Personal website for https://chasechipres.com. See README.md for hosting and dep
 
 ## Shipping
 `main` is protected. Merges that touch the site deploy it to production
-(`.github/workflows/deploy.yml`, filtered by path); the API deploys separately, by hand
+(`.github/workflows/deploy.yml`, filtered by path), and merges that touch `api/` deploy the API
 (`.github/workflows/api-deploy.yml`). Work goes through pull requests:
 1. Branch from an up-to-date `main` (`feat/…`, `fix/…`, `chore/…`, `docs/…`).
 2. Commit, push the branch, open a PR with `gh pr create`. Reference issues with "Closes #N".
