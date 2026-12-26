@@ -38,7 +38,8 @@ What's running today.
   commits before they leave the computer. The footer Claude's cloud sessions add to a PR description by
   themselves is removed by the check. `.claude/settings.json` turns Claude Code's own attribution off.
 - **Continuous deployment.** Every merge to `main` that touches the site is linted, built and
-  deployed by GitHub Actions. Deploys are serialized, so two merges can't race each other.
+  deployed by GitHub Actions. Every merge that changes the API is tested again on `main`, then deployed the
+  same way. Deploys are serialized, so two merges can't race each other.
 - **Atomic releases.** Every deploy uploads to its own `releases/<timestamp>/` folder, then a
   `current` symlink is swapped with a single rename. Visitors get the old site or the new one,
   never a mix.
@@ -50,7 +51,8 @@ What's running today.
   script fetches the home page and that file through Cloudflare, and fails loudly (with the rollback
   command) if the new release isn't the one being served.
 - **Pinned actions, monthly updates.** GitHub Actions are pinned to commit SHAs, and Dependabot opens
-  one grouped pull request a month each for the actions, the site's packages and the API's modules.
+  one grouped pull request a month each for the actions, the site's packages and the API's modules. A new
+  major version of a package or module gets its own.
 - **Zero-downtime config changes.** nginx config is versioned in the repo, validated with
   `nginx -t` before every reload, and the server's old config is kept as a backup.
 - **Automatic TLS renewal.** Let's Encrypt certificates renew on a systemd timer; renewal is
@@ -318,7 +320,8 @@ built; the page is [#9](https://github.com/chasechipres/personal-website/issues/
 - [x] Deploy on merge to `main` with GitHub Actions ([#1](https://github.com/chasechipres/personal-website/issues/1))
 - [x] Only accept web traffic from Cloudflare ([#2](https://github.com/chasechipres/personal-website/issues/2))
 - [x] Server hygiene: backups, unused user, update cadence ([#3](https://github.com/chasechipres/personal-website/issues/3))
-- [ ] Pre-launch quality pass: custom 404, social preview, keyboard and zoom checks ([#4](https://github.com/chasechipres/personal-website/issues/4))
+- [x] Custom 404 page and link previews ([#4](https://github.com/chasechipres/personal-website/issues/4))
+- [ ] Rest of the quality pass: keyboard walkthrough, 200% text zoom, all links, light and dark mode on a real phone ([#4](https://github.com/chasechipres/personal-website/issues/4))
 - [x] Go API skeleton: health check, config, structured logging, tests ([#5](https://github.com/chasechipres/personal-website/issues/5))
 - [x] Run the API on the VM with Docker Compose ([#6](https://github.com/chasechipres/personal-website/issues/6))
 - [x] Postgres schema and idempotent trade ingestion ([#7](https://github.com/chasechipres/personal-website/issues/7))
@@ -456,16 +459,26 @@ arguments"). The script only accepts an
 image named `chasechipres-api:<git sha>`, and the compose file runs the API as a non-root user
 with no capabilities, whatever the image says.
 
-**Deploying the API:** Actions → Deploy API → Run workflow → `deploy` builds `main`'s API for
-linux/arm64, uploads it, switches over and checks `https://chasechipres.com/api/health` reports
-the new commit. From a laptop: `deploy/api/deploy.sh`. Merges don't deploy the API by themselves
-yet.
+**Deploying the API:** merging a change in `api/` does it. The [Deploy API workflow](.github/workflows/api-deploy.yml)
+runs the CI checks on `main`, builds the image for linux/arm64, uploads it, switches over (the API is away
+for a few seconds) and checks `https://chasechipres.com/api/health` reports the new commit. If a check fails,
+nothing ships; if the new version isn't healthy, the old one is put back and the run fails.
+
+- Site-only changes, and changes to only the API's tests or `api/.env.example`, don't start it.
+- A merged Dependabot pull request for the API's Go modules changes `api/go.mod`, so it deploys too.
+- Merges close together deploy one at a time. If several are waiting, only the newest runs, and it includes the others.
+- New migrations run when the new version starts, and going back to the old version doesn't undo them. Keep
+  each one compatible with the version before it.
+- To deploy `main` by hand: Actions → Deploy API → Run workflow → `deploy`, or `deploy/api/deploy.sh` from a
+  laptop (which skips the checks).
 
 **Rolling back:** the same workflow with `rollback`, or `deploy/api/deploy.sh --rollback`. On the
-VM itself: `sudo chasechipres-api-update --rollback`.
+VM itself: `sudo chasechipres-api-update --rollback`. Revert the bad change on `main` too, or the next API
+merge ships it again.
 
-**After changing the nginx config or the compose file:** nothing installs these on the VM by itself. As an
-admin user, from an up-to-date clone:
+**After changing the nginx config, the compose file, `deploy/api/update.sh` or the settings in `.env`:** nothing
+installs these on the VM by itself. If an API change needs one of them, install it before merging the API
+change, because the merge deploys against what's on the VM. As an admin user, from an up-to-date clone:
 
 ```bash
 # nginx: look at the difference first, and keep any line certbot added
@@ -480,6 +493,12 @@ sudo diff /opt/chasechipres/docker-compose.yml deploy/docker-compose.yml
 sudo cp /opt/chasechipres/docker-compose.yml /opt/chasechipres/docker-compose.yml.bak
 sudo install -m 644 deploy/docker-compose.yml /opt/chasechipres/
 sudo docker compose --project-directory /opt/chasechipres up -d --wait
+
+# .env: edit it, then run the compose "up" line above
+sudoedit /opt/chasechipres/.env
+
+# update.sh
+sudo install -m 755 deploy/api/update.sh /usr/local/sbin/chasechipres-api-update
 ```
 
 **Operating it** on the VM: `cd /opt/chasechipres && sudo docker compose ps` for status, and
