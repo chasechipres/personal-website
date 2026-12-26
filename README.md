@@ -365,7 +365,8 @@ GOOS=linux GOARCH=arm64 CGO_ENABLED=0 mise exec -- go build -trimpath -o bin/api
 attribution. To turn it on by hand: `git config core.hooksPath .githooks`.
 
 [CLAUDE.md](CLAUDE.md) has the rules for Claude Code in this repo, including how it should test, report
-progress and treat other agents.
+progress and treat other agents, and [Ponytail](https://github.com/DietrichGebert/ponytail)'s rules for keeping
+changes small.
 
 Claude Code commands (in `.claude/skills/`):
 
