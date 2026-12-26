@@ -28,7 +28,7 @@ export const projects: Project[] = [
       src: "/projects/canyon-sim.jpg",
       width: 800,
       height: 500,
-      alt: "A green car on a dirt road up Tollgate Canyon, with trees on the left, a dry hillside on the right, and its speed and the road's name at the bottom",
+      alt: "A green car on Tollgate Canyon Road, with elk on the bank to its left and wooded slopes on both sides",
     },
   },
   {
