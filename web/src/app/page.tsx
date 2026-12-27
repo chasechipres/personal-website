@@ -16,12 +16,12 @@ export default function Home() {
         <div className={styles.intro}>
           <h1 className={styles.title}>Chase Chipres</h1>
           <p className={styles.lead}>
-            <span>Software Engineer</span> <span>Problem Solver</span>
+            <span>Software Engineer</span> <span>Problem Solver · Curious</span>
           </p>
           <p className={styles.body}>
-            I&apos;m endlessly curious, so I always have a new idea in the works, and I spend my free time bringing
-            them to life. I enjoy experimenting, troubleshooting and refining until everything clicks. Here&apos;s
-            what I&apos;ve been&nbsp;building.
+            I always have a new idea in the works, and I spend my free time bringing them to life. I enjoy
+            experimenting, troubleshooting and refining until everything clicks. Here&apos;s what I&apos;ve
+            been&nbsp;building.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>

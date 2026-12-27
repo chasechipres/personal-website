@@ -9,7 +9,7 @@ import "./globals.css";
 
 const title = "Chase Chipres";
 const description =
-  "Software Engineer · Problem Solver. I'm endlessly curious, and I spend my free time bringing new ideas to life.";
+  "Software Engineer · Problem Solver · Curious. I always have a new idea in the works, and I spend my free time bringing them to life.";
 
 // Link previews use app/opengraph-image.png. The canonical address is set per page, not
 // here, so the 404 page doesn't claim to be the home page.
