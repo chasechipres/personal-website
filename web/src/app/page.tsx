@@ -19,9 +19,8 @@ export default function Home() {
             <span>Software Engineer</span> <span>Problem Solver</span>
           </p>
           <p className={styles.body}>
-            I always have a new idea in the works, and I spend my free time bringing them to life. I enjoy
-            experimenting, troubleshooting and refining until everything clicks. Here&apos;s what I&apos;ve
-            been&nbsp;building.
+            I always have new ideas in the works, and I spend my free time bringing them to life. I enjoy
+            experimenting and troubleshooting until it all clicks. Here&apos;s what I&apos;ve been&nbsp;building.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
