@@ -20,7 +20,8 @@ export default function Home() {
           </p>
           <p className={styles.body}>
             I always have new ideas in the works, and I spend my free time bringing them to life. I enjoy
-            experimenting and troubleshooting until it all clicks. Here&apos;s what I&apos;ve been&nbsp;building.
+            experimenting and troubleshooting until everything is polished. Here&apos;s what I&apos;ve
+            been&nbsp;building.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
