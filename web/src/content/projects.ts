@@ -25,10 +25,10 @@ export const projects: Project[] = [
     repo: "https://github.com/chasechipres/canyon-sim",
     tryIt: "https://chasechipres.github.io/canyon-sim/",
     image: {
-      src: "/projects/canyon-sim-canyon.jpg",
+      src: "/projects/canyon-sim-meadow.jpg",
       width: 800,
       height: 500,
-      alt: "A green car with a roof rack and a spare wheel on Tollgate Canyon Road, with four elk on the grassy bank to its right and the canyon ahead",
+      alt: "A green car with a roof rack and a spare wheel on Tollgate Canyon Road, with elk in the grass to its left and woods on both sides",
     },
   },
   {
