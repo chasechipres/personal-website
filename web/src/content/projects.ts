@@ -32,6 +32,21 @@ export const projects: Project[] = [
     },
   },
   {
+    title: "apartment-designer",
+    description:
+      "Walk through a furnished living room in 3D and switch between three styles. Tap a piece to look for one like it to buy.",
+    tags: ["TypeScript", "three.js", "WebGPU"],
+    repo: "https://github.com/chasechipres/apartment-designer",
+    demo: "https://chasechipres.github.io/apartment-designer/",
+    tryIt: "https://claude.ai/artifact/EDEtEeDN8fmFXZS6FXjPkv",
+    image: {
+      src: "/projects/apartment-designer.jpg",
+      width: 800,
+      height: 500,
+      alt: "A living room in 3D in the afternoon sun: a beige sofa, an oval oak table, a round paper lamp and an armchair on a ribbed rug",
+    },
+  },
+  {
     title: "whiteboard",
     description:
       "Practice coding interviews with a coach that nudges you toward the idea, never the answer. Python runs right in your browser.",
