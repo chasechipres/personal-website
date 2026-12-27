@@ -15,9 +15,10 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Chase Chipres</h1>
-          <p className={styles.lead}>Software Engineer - Problem&nbsp;Solver</p>
+          <p className={styles.lead}>Always building something.</p>
           <p className={styles.body}>
-            Coming up with lots of fun ideas and working my way through them in my free time.
+            I&apos;m a software engineer who loves solving problems, and my free time goes to whichever idea
+            sounds the most fun. Here&apos;s what I&apos;ve been up to.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
