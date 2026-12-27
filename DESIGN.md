@@ -25,7 +25,7 @@ Font: `-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif`.
 |---|---|---|---|
 | Hero | 56/60 (mobile 40/44 ~) | 600 | -0.28px |
 | Section title | 40/44 (mobile 32/36 ~) | 600 | 0 |
-| Lead | 28/32 | 400 | 0.196px |
+| Lead | 28/32 (phones: 19 to 28, to fit one line) | 400 | 0.196px |
 | Subhead | 21/25 | 400 | 0.231px |
 | Body | 17/25 ~ | 400 | -0.374px |
 | Small | 14/18 | 400 | -0.224px |
@@ -62,7 +62,7 @@ Numbers in the dashboard: `font-variant-numeric: tabular-nums`.
   with an `aria-label`. Tags and a "GitHub" button go under the description as on a card. No shimmer or
   animation. When the feature ships, it becomes a normal card in place.
 - **Hero lead line:** two short parts with a middle dot between them, like the location line. Where they don't
-  fit side by side (phones), each part gets its own line and the dot is hidden.
+  fit side by side at 19px (screens under about 355px), each part gets its own line and the dot is hidden.
 - **Skip link:** first thing a keyboard user tabs to; off screen until focused, then a primary pill button
   at the top left. Moves focus to the page's `<main id="main" tabIndex={-1}>`, so every page needs one.
 - **404 page:** left-aligned like the hero: Hero-size title, one muted line, one secondary pill button home.

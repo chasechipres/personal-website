@@ -19,8 +19,8 @@ export default function Home() {
             <span>Software Engineer</span> <span>Problem Solver</span>
           </p>
           <p className={styles.body}>
-            I&apos;m always working through a fun idea in my free time. Here&apos;s what I&apos;ve
-            been&nbsp;up&nbsp;to.
+            I come up with lots of fun ideas and work my way through them in my free time, from a 3D canyon to a
+            trading bot. Here&apos;s what I&apos;ve been&nbsp;up&nbsp;to.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>

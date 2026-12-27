@@ -18,16 +18,17 @@
   letter-spacing: -0.28px;
 }
 
-/* The dot sits in the gap between the two parts. When they wrap, it falls outside the box and is cut off. */
+/* The line is about 17em wide, so on phones it shrinks to fit the screen. The dot sits in the gap between the
+   two parts. When they still wrap (under about 355px), it falls outside the box and is cut off. */
 .lead {
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.85em;
-  overflow: hidden;
+  overflow-x: clip;
   margin-top: 12px;
-  font-size: 28px;
-  line-height: 32px;
-  letter-spacing: 0.196px;
+  font-size: clamp(19px, calc((100vw - 32px) / 17.2), 28px);
+  line-height: calc(32 / 28);
+  letter-spacing: 0.007em;
 }
 
 .lead span + span {
