@@ -15,10 +15,9 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Chase Chipres</h1>
-          <p className={styles.lead}>From iOS apps to backend systems.</p>
+          <p className={styles.lead}>Software Engineer - Problem&nbsp;Solver</p>
           <p className={styles.body}>
-            I like finding a problem that bugs me and building my way out of it. Most of the projects
-            below started that way.
+            Coming up with lots of fun ideas and working my way through them in my free time.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
