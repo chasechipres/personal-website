@@ -18,7 +18,7 @@ export default function Home() {
           <p className={styles.lead}>Always building something.</p>
           <p className={styles.body}>
             I&apos;m a software engineer who loves solving problems, and my free time goes to whichever idea
-            sounds the most fun. Here&apos;s what I&apos;ve been up to.
+            sounds the most fun. Here&apos;s what I&apos;ve been&nbsp;up&nbsp;to.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
