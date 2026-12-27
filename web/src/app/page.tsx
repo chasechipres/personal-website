@@ -15,10 +15,13 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Chase Chipres</h1>
-          <p className={styles.lead}>From iOS apps to backend systems.</p>
+          <p className={styles.lead}>
+            <span>Software Engineer</span> <span>Problem Solver</span>
+          </p>
           <p className={styles.body}>
-            I like finding a problem that bugs me and building my way out of it. Most of the projects
-            below started that way.
+            I always have new ideas in the works, and I spend my free time bringing them to life. I enjoy
+            experimenting and troubleshooting until everything is polished. Here&apos;s what I&apos;ve
+            been&nbsp;building.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
