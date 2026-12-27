@@ -19,8 +19,9 @@ export default function Home() {
             <span>Software Engineer</span> <span>Problem Solver</span>
           </p>
           <p className={styles.body}>
-            I come up with lots of fun ideas and work my way through them in my free time, from a 3D canyon to a
-            trading bot. Here&apos;s what I&apos;ve been&nbsp;up&nbsp;to.
+            I&apos;m endlessly curious, so I always have a new idea in the works, and I spend my free time bringing
+            them to life. I enjoy experimenting, troubleshooting and refining until everything clicks. Here&apos;s
+            what I&apos;ve been&nbsp;building.
           </p>
           <p className={styles.location}>Seattle, WA · SoCal born and raised</p>
           <ul className={styles.links}>
