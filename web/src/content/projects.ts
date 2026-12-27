@@ -78,7 +78,7 @@ export const projects: Project[] = [
   {
     title: "fine-print",
     description:
-      "A news-driven trading agent: Claude reads the filings behind each morning's gappers, code decides the trades, and hard limits guard every order.",
+      "A paper trading agent that buys stocks on good news. Claude picks, code limits the risk.",
     tags: ["Python", "Claude Code", "MCP"],
     repo: "https://github.com/chasechipres/fine-print",
     preview: {
