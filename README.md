@@ -98,7 +98,10 @@ What's running today.
 - **Link previews.** Shared links show a title, description and card image
   (`web/src/app/opengraph-image.png`, 1200×630), and the home page names `https://chasechipres.com/` as its
   canonical address.
-- **Own 404 page.** Broken links land on a page in the site's style with a way home.
+- **Own 404 page.** Broken links, and folders with no page of their own like `/projects/`, land on a page in the
+  site's style with a way home.
+- **Tab icon.** The CC monogram as an SVG, with a `favicon.ico` for browsers that can't use SVG icons, like Safari
+  before version 26. If the monogram changes, change both files in `web/src/app/`.
 
 **Security and privacy**
 - **Origin IP kept out of the repo.** Deploys use an SSH alias, so the public source doesn't
@@ -113,6 +116,7 @@ What's running today.
   styles and images, plus Cloudflare's Web Analytics script, and forbids framing, `nosniff`, a referrer
   policy and a permissions policy.
   Inline scripts stay allowed because Next.js writes page data as inline scripts that change every build.
+  nginx's own error pages don't show its version number.
 - **Encrypted nightly backups.** The database, nginx, firewall and certificates are encrypted on
   the server and copied to a second VM every night, keeping 7 nights, at no extra cost.
 - **No leaked metadata.** Photos are re-encoded with EXIF data (including GPS location) removed.

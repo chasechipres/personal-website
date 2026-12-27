@@ -67,6 +67,7 @@ Numbers in the dashboard: `font-variant-numeric: tabular-nums`.
   at the top left. Moves focus to the page's `<main id="main" tabIndex={-1}>`, so every page needs one.
 - **404 page:** left-aligned like the hero: Hero-size title, one muted line, one secondary pill button home.
 - **Links that open a new tab** end their screen reader label with "(opens in new tab)"; nothing shows on screen.
+- **Tab icon:** the monogram in `#f7f5f2` on a `#2a2420` rounded square, the same in light and dark (`icon.svg` and `favicon.ico`).
 - **Link preview image:** 1200×630, light `--bg`, monogram top left, name and lead line below. No photo.
 - **Theme toggle:** icon button in the nav (44px target, sun/moon icon, `aria-label` says the mode it switches to).
   Default follows the system (`prefers-color-scheme`); a click sets `data-theme="light|dark"` on `<html>`
