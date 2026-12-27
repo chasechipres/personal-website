@@ -34,7 +34,7 @@ export const projects: Project[] = [
   {
     title: "apartment-designer",
     description:
-      "Walk through a furnished living room in 3D and switch between three styles. Tap a piece to look for one like it to buy.",
+      "Walk through a living room in 3D and tell Claude what to change. Pick colors, set a budget and look for real furniture to match.",
     tags: ["TypeScript", "three.js", "WebGPU"],
     repo: "https://github.com/chasechipres/apartment-designer",
     demo: "https://chasechipres.github.io/apartment-designer/",

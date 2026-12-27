@@ -76,10 +76,11 @@ What's running today.
   In the order they appear: [canyon-sim](https://chasechipres.github.io/canyon-sim/) (a 3D map of
   Tollgate Canyon, Utah, to explore in its current weather or any you pick, with roads to drive and 13 kinds of animals to find) has a
   "Try it" button that opens the live site.
-  [apartment-designer](https://chasechipres.github.io/apartment-designer/) (a furnished living room to walk through in 3D,
-  in three styles, with a way to look for each piece to buy) has a live demo, and its "Try it" opens
-  [Apartment designer](https://claude.ai/artifact/EDEtEeDN8fmFXZS6FXjPkv), a public Claude page with the same room. There,
-  Claude searches the shops for people in the page owner's organization; everyone else gets a shop's own search, as in the demo.
+  [apartment-designer](https://chasechipres.github.io/apartment-designer/) (a living room to walk through in 3D,
+  with styles, colors and a budget to set, and a way to look for real furniture to match) has a live demo, and its "Try it" opens
+  [Apartment designer](https://claude.ai/artifact/EDEtEeDN8fmFXZS6FXjPkv), a public Claude page with the same room. Only there
+  can you tell Claude what to change. It also searches the shops for people in the page owner's organization; everyone else gets a
+  shop's own search, as in the demo.
   [whiteboard](https://chasechipres.github.io/whiteboard/) (coding interview practice with a hint coach) has a live
   demo, and its "Try it" opens [Whiteboard live coach](https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv), a public
   Claude page version you run with your own Claude account. [playlist-porter](https://chasechipres.github.io/playlist-porter/)
