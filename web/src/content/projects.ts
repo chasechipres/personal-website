@@ -49,16 +49,16 @@ export const projects: Project[] = [
   {
     title: "whiteboard",
     description:
-      "Practice coding interviews with a coach that nudges you toward the idea, never the answer. Python runs right in your browser.",
+      "Practice coding interviews with a coach that nudges you toward the idea, never the answer.",
     tags: ["TypeScript", "Next.js", "Pyodide", "Claude Code"],
     repo: "https://github.com/chasechipres/whiteboard",
     demo: "https://chasechipres.github.io/whiteboard/",
     tryIt: "https://claude.ai/artifact/MBa3khqjmSqYHX2zAomfZv",
     image: {
-      src: "/projects/whiteboard.jpg",
+      src: "/projects/whiteboard-dark.jpg",
       width: 800,
       height: 500,
-      alt: "Whiteboard mid-problem: the problem on the left, Python code with failing tests on the right, and the coach's hints below",
+      alt: "Whiteboard mid-problem in dark mode: Python code on the left, a failed test below it with what it expected and got, and the coach's nudge on the right",
     },
   },
   {
