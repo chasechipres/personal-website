@@ -16,7 +16,7 @@ export default function Home() {
         <div className={styles.intro}>
           <h1 className={styles.title}>Chase Chipres</h1>
           <p className={styles.lead}>
-            <span>Software Engineer</span> <span>Problem Solver · Curious</span>
+            <span>Software Engineer</span> <span>Problem Solver</span>
           </p>
           <p className={styles.body}>
             I always have a new idea in the works, and I spend my free time bringing them to life. I enjoy
