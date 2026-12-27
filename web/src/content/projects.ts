@@ -20,7 +20,7 @@ export const projects: Project[] = [
   {
     title: "canyon-sim",
     description:
-      "Explore a real Utah canyon in 3D: drive its roads, find elk and moose, or start a wildfire or a rainstorm. For learning, not forecasting.",
+      "Explore a real Utah canyon in 3D, in the weather it's having right now or any you pick. Drive its roads and find 13 kinds of animals that live there.",
     tags: ["TypeScript", "three.js", "Python"],
     repo: "https://github.com/chasechipres/canyon-sim",
     tryIt: "https://chasechipres.github.io/canyon-sim/",
@@ -28,7 +28,7 @@ export const projects: Project[] = [
       src: "/projects/canyon-sim.jpg",
       width: 800,
       height: 500,
-      alt: "A green car on a dirt road up Tollgate Canyon, with trees on the left, a dry hillside on the right, and its speed and the road's name at the bottom",
+      alt: "A green car on Tollgate Canyon Road, with elk on the bank to its left and wooded slopes on both sides",
     },
   },
   {
