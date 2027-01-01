@@ -39,7 +39,7 @@ jobs:
       DEPLOY_HOST: chasechipres-deploy
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configure SSH
         env:
@@ -57,7 +57,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback'
         run: deploy/deploy.sh --rollback
 
-      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         if: github.event_name == 'push' || inputs.action == 'deploy'
 
       - name: Install, lint
